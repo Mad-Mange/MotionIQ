@@ -50,9 +50,8 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val swedish: Locale = Locale.forLanguageTag("sv-SE")
-private val dayFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MMM", swedish)
-private val shortFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM", swedish)
+private const val DAY_PATTERN = "EEE d MMM"
+private const val SHORT_PATTERN = "d MMM"
 
 @Composable
 fun StatsScreen(model: StatsViewModel) {
@@ -169,7 +168,7 @@ private fun Line(label: String, value: String) {
     }
 }
 
-/** En enda serie, så en ton räcker. Tryck på en stapel för exakta siffror. Listan är textversionen. */
+/** A single series, so one hue is enough. Tap a bar for exact figures. The list is the text version. */
 @Composable
 private fun DayChart(days: List<DayStats>) {
     var selected by rememberSaveable(days.size) { mutableIntStateOf(days.lastIndex) }
@@ -193,7 +192,7 @@ private fun DayChart(days: List<DayStats>) {
                 .height(140.dp)
                 .semantics { contentDescription = description }
                 .pointerInput(days.size) {
-                    // Hela kolumnen är tryckyta, inte bara den färgade delen.
+                    // The whole column is a touch target, not just the coloured part.
                     detectTapGestures { at ->
                         selected = (at.x / size.width * days.size).toInt().coerceIn(days.indices)
                     }
@@ -223,7 +222,7 @@ private fun DayChart(days: List<DayStats>) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             listOf(days.first(), days.last()).forEach {
                 Text(
-                    it.date.format(shortFormat).replace(".", ""),
+                    it.date.text(SHORT_PATTERN),
                     style = MaterialTheme.typography.bodySmall,
                     color = Palette.Muted,
                 )
@@ -245,9 +244,15 @@ private fun DayStats.line() = stringResource(
 )
 
 @Composable
-private fun LocalDate.text(): String = remember(this) {
-    // Svenska förkortningar har punkt, vilket krockar med kolonet efter datumet.
-    format(dayFormat).replace(".", "").replaceFirstChar { it.titlecase(swedish) }
+private fun LocalDate.text(pattern: String = DAY_PATTERN): String {
+    val tag = stringResource(R.string.date_locale)
+    return remember(this, pattern, tag) {
+        val locale = Locale.forLanguageTag(tag)
+        // Swedish abbreviations end with a period, which clashes with the colon after the date.
+        format(DateTimeFormatter.ofPattern(pattern, locale))
+            .replace(".", "")
+            .replaceFirstChar { it.titlecase(locale) }
+    }
 }
 
 @get:StringRes

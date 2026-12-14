@@ -52,7 +52,7 @@ fun SettingsScreen(
     onCalibrate: () -> Unit,
 ) {
     val profiles by model.profiles.collectAsStateWithLifecycle()
-    // Ändringar som skulle göra en aktiv profil ogiltig kräver ett uttryckligt val.
+    // Changes that would invalidate an active profile require an explicit choice.
     var conflict by remember { mutableStateOf<((AppSettings) -> AppSettings)?>(null) }
     val change = { edit: (AppSettings) -> AppSettings ->
         val breaksProfile = profiles.governing(settings) != null && profiles.governing(edit(settings)) == null
@@ -188,7 +188,7 @@ private fun BackgroundRow(
         onPauseOrDispose {}
     }
     val enable = { model.update { it.copy(background = true) } }
-    // Läget startar även om notisen nekas. Då visas var det går att stoppa i stället.
+    // The mode starts even if the notification is denied. The app then shows where to stop it instead.
     val askNotice = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         noticeVisible = ok
         enable()

@@ -8,14 +8,14 @@ const val GRAVITY = 9.81
 sealed interface Gesture {
     data object None : Gesture
 
-    /** Tiderna för de två topparna följer med så att kalibrering och drift räknar på samma fönster. */
+    /** The times of the two peaks are included so that calibration and live use compute the same window. */
     data class DoubleShake(val firstPeak: Long, val secondPeak: Long) : Gesture
 
-    /** Skickas för varje prov så länge skärmen ligger stabilt nedåt efter [GestureDetector.FACE_DOWN_MS]. */
+    /** Sent for every sample while the screen stays face down past [GestureDetector.FACE_DOWN_MS]. */
     data object FaceDown : Gesture
 }
 
-/** En serialiserad ägare. Monoton tid i millisekunder, sensorvärden i m/s². */
+/** One serialised owner. Monotonic time in milliseconds, sensor values in m/s². */
 class GestureDetector(private val threshold: Double = Sensitivity.NORMAL.threshold) {
     private var first: Long? = null
     private var down: Long? = null

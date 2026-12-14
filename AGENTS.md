@@ -1,16 +1,16 @@
-# MotionIQ – implementeringsuppdrag
+# MotionIQ – implementation brief
 
-Målet är att kunna tända lampan med mobilen i handen utan att leta efter en knapp. Prioritera att den alltid går att släcka, att oavsiktliga tändningar är sällsynta och att viloströmmen är låg.
+The goal is to be able to turn on the light with the phone in your hand, without looking for a button. Prioritise that it can always be turned off, that it rarely turns on by accident and that idle power draw is low.
 
-## Genomför i följande ordning
+## Carry out in this order
 
-1. Kontrollera JDK, SDK, adb och befintliga filer. Skapa ett Android Studio-projekt i roten med Kotlin, Compose Material 3, Gradle Kotlin DSL och wrapper. Välj kompatibla stabila versioner, lås dem och dokumentera dem. Föreslaget minSdk 26, aktuell stabil target och compile SDK, applicationId se.motioniq. Använd svenska strängresurser. Ingen inloggning, reklam, molntrafik eller mikrofon.
-2. Skapa en ren Kotlin-modul :core och Android-modulen :app. Flytta startkoden till core och portera smoke-testerna till namngivna JUnit-tester. Undvik dubbla implementationer. Injicera klocka, sensorflöde, ljusstyrning och lagring så att tester fungerar utan hårdvara. Använd StateFlow och ViewModel.
-3. Bygg först manuell lampa, synkroniserad hårdvarustatus, timer och startsida. Koppla sedan skakning, fickskydd, Flip to Off och Smart Timeout. Testa förgrund före låst skärm. Håll bakgrundsläget separat och valbart.
-4. Implementera ljusläget Stearinljus, lokal statistik, kalibrering och validering enligt specifikationen. Använd DataStore för inställningar och profil, Room för sessioner. Inkludera återställning och databastester.
-5. Kör på Windows med gradlew.bat :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug eller motsvarande ./gradlew på Linux. Kör :app:connectedDebugAndroidTest om en testenhet finns. Fixa fel och upprepa. Lägg SDK-sökvägar, byggresultat och signeringsnycklar i .gitignore. Behåll wrapper i Git.
-6. Uppdatera README med installation och användning. Skapa HANDOVER.md med ändrade filer, kommandon, testutfall, APK-sökväg, kända begränsningar och nästa test på telefon. Vid saknad hårdvara, markera berörda testfall som ej körda. Fortsätt med allt som kan verifieras lokalt. Publicera inget externt.
+1. Check the JDK, SDK, adb and existing files. Create an Android Studio project in the root with Kotlin, Compose Material 3, Gradle Kotlin DSL and wrapper. Choose compatible stable versions, pin them and document them. Suggested minSdk 26, current stable target and compile SDK, applicationId se.motioniq. Keep all interface text in string resources, English by default with a Swedish translation. No login, ads, cloud traffic or microphone.
+2. Create a pure Kotlin module :core and the Android module :app. Move the starter code to core and port the smoke tests to named JUnit tests. Avoid duplicate implementations. Inject the clock, sensor stream, light control and storage so that tests work without hardware. Use StateFlow and ViewModel.
+3. First build the manual light, synchronised hardware status, timer and home screen. Then connect shaking, pocket guard, Flip to Off and Smart Timeout. Test the foreground before the locked screen. Keep background mode separate and optional.
+4. Implement the Candle light mode, local statistics, calibration and validation according to the specification. Use DataStore for settings and profile, Room for sessions. Include recovery and database tests.
+5. On Windows, run gradlew.bat :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug, or the equivalent ./gradlew on Linux. Run :app:connectedDebugAndroidTest if a test device is available. Fix errors and repeat. Put SDK paths, build output and signing keys in .gitignore. Keep the wrapper in Git.
+6. Update the README with installation and usage. Create HANDOVER.md with changed files, commands, test results, APK path, known limitations and the next test on a phone. Where hardware is missing, mark the affected test cases as not run. Continue with everything that can be verified locally. Do not publish anything externally.
 
-## Avgränsning
+## Scope
 
-Home Assistant, klappdetektering, SOS, morse och övriga gestkommandon ingår inte i första versionen. Ingen modellträning i molnet. Ett neuralt nätverk är ett senare experiment om testdata motiverar det.
+Home Assistant, clap detection, SOS, Morse code and other gesture commands are not part of the first version. No model training in the cloud. A neural network is a later experiment if test data justifies it.

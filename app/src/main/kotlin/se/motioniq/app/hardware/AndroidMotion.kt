@@ -12,7 +12,7 @@ import se.motioniq.core.MotionRequest
 import se.motioniq.core.MotionSample
 import kotlin.math.min
 
-/** Accelerometer och närhetssensor. Inga råvärden sparas eller loggas. */
+/** Accelerometer and proximity sensor. No raw values are saved or logged. */
 class AndroidMotion(context: Context) : MotionPort {
     private val manager = context.getSystemService(SensorManager::class.java)
     private val accelerometer: Sensor? = manager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
@@ -45,7 +45,7 @@ class AndroidMotion(context: Context) : MotionPort {
 
     private val proximityListener = object : SensorEventListener {
         override fun onSensorChanged(event: SensorEvent) {
-            // Många sensorer är binära och svarar 0 eller maxvärdet.
+            // Many sensors are binary and report 0 or the maximum value.
             val limit = min(event.sensor.maximumRange, NEAR_CM)
             onProximity?.invoke(event.values[0] < limit)
         }

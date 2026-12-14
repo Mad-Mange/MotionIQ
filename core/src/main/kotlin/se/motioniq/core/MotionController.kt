@@ -21,21 +21,21 @@ enum class MonitorLimit {
     BACKGROUND_REFUSED,
 }
 
-/** Övervakningens status, helt skild från om ljuset är tänt. */
+/** The status of the monitoring, entirely separate from whether the light is on. */
 data class MonitorStatus(val enabled: Boolean = false, val limits: Set<MonitorLimit> = emptySet())
 
 data class ControllerState(
     val light: LightState = LightState.Off,
     val externalTorch: Boolean = false,
     val monitor: MonitorStatus = MonitorStatus(),
-    /** Senaste tändningen kom från en skakning och kan märkas som fel. */
+    /** The light was last turned on by a shake and can be marked as a mistake. */
     val canReportFalseShake: Boolean = false,
     val backgroundRunning: Boolean = false,
 )
 
 /**
- * Binder ihop sensorer, gestregler, reducerare och hårdvara. Alla anrop ska ske från samma tråd
- * som [scope] kör på. Övervakningen (sensorer) och ljuset (sessioner) hålls isär.
+ * Ties together sensors, gesture rules, reducer and hardware. All calls must come from the thread
+ * that [scope] runs on. Monitoring (sensors) and the light (sessions) are kept apart.
  */
 class MotionController(
     private val scope: CoroutineScope,
@@ -76,9 +76,9 @@ class MotionController(
     private var deadlineJob: Job? = null
     private var confirmJob: Job? = null
 
-    // --- Användare och livscykel ---
+    // --- User and lifecycle ---
 
-    /** Stora knappen. Tänder om allt är släckt, släcker annars. */
+    /** The big button. Turns on if everything is off, otherwise turns off. */
     fun toggle() {
         val external = machine.externalTorch && settings.mode == LightMode.FLASHLIGHT
         if (machine.state.lit || external) turnOff(EndReason.BUTTON) else turnOn(StartSource.BUTTON)
@@ -90,7 +90,7 @@ class MotionController(
 
     fun dismissProblem() = dispatch(LightEvent.DismissProblem(clock.elapsed()))
 
-    /** Lägesbyte släcker först. Användaren startar sedan det andra läget själv. */
+    /** Changing mode turns off first. The user then starts the other mode. */
     fun updateSettings(next: AppSettings) {
         val old = settings
         settings = next
@@ -106,7 +106,7 @@ class MotionController(
         publish()
     }
 
-    /** [screenOff] skiljer skärmlås från att användaren bytte app. */
+    /** [screenOff] tells a screen lock apart from the user switching apps. */
     fun setForeground(visible: Boolean, screenOff: Boolean = false) {
         foreground = visible
         if (!visible) {
@@ -123,7 +123,7 @@ class MotionController(
         refresh()
     }
 
-    /** "Stoppa övervakning" i notisen: släcker alltid den egna lampan. */
+    /** "Stop monitoring" in the notification: always turns off our own light. */
     fun stopMonitoring() {
         turnOff(EndReason.SERVICE_STOPPED)
         setService(false)
@@ -134,10 +134,10 @@ class MotionController(
         refresh()
     }
 
-    /** Anropas när en behörighet kan ha ändrats. */
+    /** Called when a permission may have changed. */
     fun refreshCapabilities() = refresh()
 
-    /** Övningsläget tar över sensorerna. Ljuset är släckt så länge det pågår. */
+    /** Training takes over the sensors. The light stays off for as long as it lasts. */
     fun beginCapture(listener: (MotionSample) -> Unit) {
         turnOff(EndReason.CALIBRATION)
         capture = listener
@@ -151,7 +151,7 @@ class MotionController(
         refresh()
     }
 
-    /** Lämnar ut vektorn från den senaste skaktändningen, högst en gång, och släcker. */
+    /** Hands out the vector from the latest shake start, at most once, and turns off. */
     fun takeFalseShake(): DoubleArray? {
         val v = shakeVector
         shakeVector = null
@@ -159,7 +159,7 @@ class MotionController(
         return v
     }
 
-    // --- Sensorer ---
+    // --- Sensors ---
 
     private fun onProximity(covered: Boolean) {
         proximity = if (covered) Proximity.COVERED else Proximity.FREE
@@ -179,10 +179,10 @@ class MotionController(
 
         val now = clock.elapsed()
         val wasLit = machine.state.lit
-        // Verifiera tiden före varje beslut. En försenad timer ska aldrig hålla lampan tänd.
+        // Check the time before every decision. A delayed timer must never keep the light on.
         if (machine.state is LightState.On) dispatch(LightEvent.Tick(now))
 
-        // Fickskyddet gäller bara tändning och får aldrig stoppa en släckning.
+        // The pocket guard only applies to turning on and must never stop a turn-off.
         val gesture = detector.sample(s.t, s.x, s.y, s.z, pocket = !wasLit && proximity.blocksStart)
         val on = machine.state is LightState.On
         if (on) flip.sample(s)
@@ -199,11 +199,11 @@ class MotionController(
     private fun onShake(gesture: Gesture.DoubleShake, wasLit: Boolean, now: Long) {
         if (!settings.shakeEnabled) return
         if (wasLit) {
-            // Pågår släckningen redan är gesten förbrukad.
+            // If turning off is already under way, the gesture is used up.
             if (machine.state.lit && machine.state !is LightState.TurningOff) turnOff(EndReason.SHAKE)
             return
         }
-        // Gesten började medan ljuset fortfarande lyste, alltså var den tänkt att släcka.
+        // The gesture began while the light was still on, so it was meant to turn it off.
         if (gesture.firstPeak <= lastLitAt) return
         if (now - gesture.secondPeak > MAX_EVENT_AGE_MS) return
         if (settings.mode == LightMode.CANDLE && !foreground) return
@@ -219,7 +219,7 @@ class MotionController(
         }
     }
 
-    // --- Ljus ---
+    // --- Light ---
 
     private fun turnOn(source: StartSource): Boolean {
         val now = clock.elapsed()
@@ -258,7 +258,7 @@ class MotionController(
         )
     }
 
-    /** Händelser som uppstår medan en annan behandlas köas, så att de tas i tur och ordning. */
+    /** Events raised while another one is being handled are queued, so that they are taken in turn. */
     private fun dispatch(event: LightEvent) {
         queue += event
         if (draining) return
@@ -337,7 +337,7 @@ class MotionController(
         }
     }
 
-    // --- Resurser och status ---
+    // --- Resources and status ---
 
     private fun refresh() {
         updateTorch()

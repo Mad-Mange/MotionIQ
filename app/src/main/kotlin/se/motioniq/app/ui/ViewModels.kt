@@ -48,7 +48,7 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     private val candlePreview = MutableStateFlow<CandleSettings?>(null)
     private var candleSave: Job? = null
 
-    /** Reglagen syns direkt men sparas först när fingret stannat. */
+    /** The sliders respond at once but are only saved when the finger has stopped. */
     val candle: StateFlow<CandleSettings> = combine(settings, candlePreview) { saved, preview ->
         preview ?: saved?.candle ?: CandleSettings()
     }.stateIn(viewModelScope, SharingStarted.Eagerly, CandleSettings())
@@ -82,7 +82,7 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    /** "Det var ingen skakning": släcker och lägger bara den märkta vektorn i kandidaten. */
+    /** "That was not a shake": turns off and adds only the marked vector to the candidate. */
     fun reportFalseShake() {
         val vector = controller.takeFalseShake() ?: return
         container.updateProfiles { it.rejected(vector) }
@@ -106,7 +106,7 @@ class TrainViewModel(private val container: AppContainer) : ViewModel() {
     val profiles: StateFlow<ProfileBook> = container.profiles
 
     init {
-        // En halvfärdig kalibrering gäller inte längre om förutsättningarna ändras.
+        // A half-finished calibration is no longer valid if the conditions change.
         viewModelScope.launch {
             container.settings.map { it?.sensitivity to it?.sampleRateHz }
                 .distinctUntilChanged().drop(1).collect { cancel() }
@@ -143,7 +143,7 @@ class TrainViewModel(private val container: AppContainer) : ViewModel() {
         cancel()
     }
 
-    /** Fliken eller appen lämnades. Sensorerna släpps direkt. */
+    /** The tab or the app was left. The sensors are released immediately. */
     fun pause() {
         if (capturing) {
             capturing = false
@@ -197,7 +197,7 @@ class StatsViewModel(private val container: AppContainer) : ViewModel() {
     private val mutablePeriod = MutableStateFlow(StatsPeriod.WEEK)
     val period: StateFlow<StatsPeriod> = mutablePeriod.asStateFlow()
 
-    /** Byter dygn även om skärmen står öppen över midnatt. */
+    /** Moves to the next day even if the screen stays open past midnight. */
     private val today: Flow<LocalDate> = flow {
         while (true) {
             emit(LocalDate.now())
@@ -205,7 +205,7 @@ class StatsViewModel(private val container: AppContainer) : ViewModel() {
         }
     }.distinctUntilChanged()
 
-    /** Null medan historiken läses, därefter alltid ett värde. */
+    /** Null while the history is being read, after that always a value. */
     val stats: StateFlow<StatsView?> =
         combine(container.sessions.records, mutablePeriod, today) { records, period, today ->
             StatsView(records.isEmpty(), StatsCalculator.compute(records, today, period))

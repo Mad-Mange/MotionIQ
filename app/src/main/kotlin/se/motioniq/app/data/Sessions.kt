@@ -48,14 +48,14 @@ interface SessionDao {
     )
     suspend fun extend(id: String, auto: Int, manual: Int): Int
 
-    /** Villkoret på endReason gör att en session bara kan avslutas en gång. */
+    /** The condition on endReason means a session can only be ended once. */
     @Query(
         "UPDATE sessions SET durationMs = :durationMs, endReason = :reason, " +
             "autoExtensions = :auto, manualExtensions = :manual WHERE id = :id AND endReason IS NULL",
     )
     suspend fun finish(id: String, durationMs: Long, reason: EndReason, auto: Int, manual: Int): Int
 
-    /** Rader som blev kvar när processen dog. Längden är okänd och gissas aldrig. */
+    /** Rows left behind when the process died. Their length is unknown and never guessed. */
     @Query("UPDATE sessions SET endReason = 'INTERRUPTED' WHERE endReason IS NULL")
     suspend fun interruptOpen(): Int
 
@@ -71,20 +71,20 @@ abstract class SessionDb : RoomDatabase() {
     abstract fun sessions(): SessionDao
 }
 
-/** Alla skrivningar går genom en kö, så att start, förlängning och avslut hamnar i rätt ordning. */
+/** All writes go through one queue, so start, extension and end land in the right order. */
 class SessionRepository(private val dao: SessionDao, scope: CoroutineScope) : SessionLog {
     private val writes = Channel<suspend SessionDao.() -> Unit>(Channel.UNLIMITED)
 
     init {
-        // Först i kön: städa efter en tidigare process innan någon ny session kan skrivas.
+        // First in the queue: clean up after an earlier process before any new session can be written.
         enqueue { interruptOpen() }
         scope.launch {
             for (write in writes) {
                 try {
                     dao.write()
                 } catch (e: SQLiteException) {
-                    // Full disk eller liknande får aldrig påverka möjligheten att släcka.
-                    Log.w("MotionIQ", "Statistiken kunde inte sparas", e)
+                    // A full disk or similar must never affect the ability to turn off the light.
+                    Log.w("MotionIQ", "Could not save the statistics", e)
                 }
             }
         }

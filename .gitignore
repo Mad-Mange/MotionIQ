@@ -1,4 +1,4 @@
-# Bygge
+# Build
 build/
 .gradle/
 .kotlin/
@@ -6,16 +6,16 @@ captures/
 .externalNativeBuild/
 .cxx/
 
-# Lokala sökvägar och IDE
+# Local paths and IDE
 local.properties
 .idea/
 *.iml
 .DS_Store
 
-# Signering, ska aldrig checkas in
+# Signing, must never be committed
 *.jks
 *.keystore
 keystore.properties
 
-# Wrappern ska ligga i Git
+# The wrapper belongs in Git
 !gradle/wrapper/gradle-wrapper.jar

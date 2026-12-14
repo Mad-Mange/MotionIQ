@@ -7,11 +7,11 @@ enum class LightProblem {
     TURN_ON_FAILED,
     NOT_CONFIRMED,
 
-    /** Släckningen gick inte att bekräfta. Användaren hänvisas till systemets ficklampsknapp. */
+    /** Turning off could not be confirmed. The user is pointed to the system's flashlight button. */
     TURN_OFF_FAILED,
 }
 
-/** Av, Tänder, På, Släcker och Fel. */
+/** Off, TurningOn, On, TurningOff and Failed. */
 sealed interface LightState {
     data object Off : LightState
 
@@ -34,7 +34,7 @@ sealed interface LightState {
 
     data class Failed(val problem: LightProblem, val maybeLit: Boolean) : LightState
 
-    /** Lampan lyser, är på väg att tändas eller kan fortfarande lysa. */
+    /** The light is on, is about to turn on or may still be on. */
     val lit: Boolean
         get() = when (this) {
             Off -> false
@@ -62,7 +62,7 @@ sealed interface LightEvent {
     data class Reject(val problem: LightProblem, override val now: Long) : LightEvent
     data class DismissProblem(override val now: Long) : LightEvent
 
-    // Besked från hårdvaran
+    // Reports from the hardware
     data class TorchReported(val on: Boolean, override val now: Long) : LightEvent
     data class TorchUnavailable(override val now: Long) : LightEvent
     data class TorchFailed(val requestId: Long, val busy: Boolean, override val now: Long) : LightEvent
@@ -73,7 +73,7 @@ sealed interface LightEffect {
     data class SetTorch(val on: Boolean, val requestId: Long) : LightEffect
     data class ScheduleConfirm(val requestId: Long, val delayMs: Long) : LightEffect
 
-    /** Be hårdvaran rapportera aktuell status igen. */
+    /** Ask the hardware to report its current status again. */
     data object RecheckTorch : LightEffect
     data class ScheduleDeadline(val sessionId: String, val at: Long) : LightEffect
     data object CancelDeadline : LightEffect
@@ -96,8 +96,8 @@ sealed interface LightEffect {
 }
 
 /**
- * Serialiserad reducerare för ljuset. Alla händelser går genom [handle] från en enda tråd.
- * Klassen känner inte till Android: den svarar med effekter som ägaren utför.
+ * Serialised reducer for the light. Every event goes through [handle] from a single thread.
+ * The class knows nothing about Android: it answers with effects that the owner carries out.
  */
 class LightMachine(private val newId: () -> String) {
     private class Pending(
@@ -120,7 +120,7 @@ class LightMachine(private val newId: () -> String) {
     var state: LightState = LightState.Off
         private set
 
-    /** Lampan lyser men tändes utanför MotionIQ. Android anger aldrig vem som äger den. */
+    /** The light is on but was turned on outside MotionIQ. Android never says who owns it. */
     var externalTorch = false
         private set
 
@@ -140,8 +140,8 @@ class LightMachine(private val newId: () -> String) {
             is LightEvent.TorchUnavailable -> unavailable(event.now)
             is LightEvent.TorchFailed -> failed(event)
             is LightEvent.ConfirmTimeout -> confirmTimeout(event)
-            // Utgången tid har företräde. Det användaren gjorde samtidigt är då förbrukat,
-            // men besked från hårdvaran ovan måste alltid behandlas.
+            // Expired time takes precedence. Whatever the user did at the same moment is then used up,
+            // but the hardware reports above must always be handled.
             else -> if (!expired) command(event)
         }
         return fx
@@ -154,7 +154,7 @@ class LightMachine(private val newId: () -> String) {
             is LightEvent.AddTime -> extend(event.now, deliberate = false)
             is LightEvent.DeliberateUse -> extend(event.now, deliberate = true)
             is LightEvent.Deadline -> {
-                // Timern kan vakna för tidigt. Ett jobb från en gammal session har fel id och ignoreras.
+                // The timer may wake up early. A job from an old session has the wrong id and is ignored.
                 val current = live
                 if (state is LightState.On && current?.id == event.sessionId) {
                     fx += LightEffect.ScheduleDeadline(current.id, current.session.deadline)
@@ -201,14 +201,14 @@ class LightMachine(private val newId: () -> String) {
     private fun turnOff(reason: EndReason, now: Long) {
         when (val s = state) {
             is LightState.On, is LightState.TurningOn -> beginOff(reason, now)
-            // Nytt tryck medan släckningen pågår skickar kommandot igen. Det skadar aldrig.
+            // Another press while turning off sends the command again. It never does any harm.
             is LightState.TurningOff -> requestTorch(on = false)
             is LightState.Failed -> if (s.maybeLit) beginOff(offReason, now) else externalOff(reason, now)
             LightState.Off -> externalOff(reason, now)
         }
     }
 
-    /** Bara ett uttryckligt tryck får släcka en lampa som någon annan tänt. */
+    /** Only an explicit press may turn off a light that someone else turned on. */
     private fun externalOff(reason: EndReason, now: Long) {
         if (externalTorch && (reason == EndReason.BUTTON || reason == EndReason.NOTIFICATION)) {
             beginOff(reason, now)
@@ -270,7 +270,7 @@ class LightMachine(private val newId: () -> String) {
         )
     }
 
-    /** Enda stället där en session avslutas, så den räknas exakt en gång. */
+    /** The only place where a session ends, so it is counted exactly once. */
     private fun finish(reason: EndReason, now: Long) {
         val current = live
         live = null
@@ -305,7 +305,7 @@ class LightMachine(private val newId: () -> String) {
         }
         externalTorch = false
         when {
-            // Ett tidigt "av" är bara en gammal status. Efter omkontrollen är det ett svar.
+            // An early "off" is just an old status. After the recheck it is an answer.
             s is LightState.TurningOn -> if (attempts > 0) fail(LightProblem.NOT_CONFIRMED)
             s is LightState.TurningOff -> finish(s.reason, now)
             s is LightState.Failed && s.maybeLit -> finish(offReason, now)
@@ -326,7 +326,7 @@ class LightMachine(private val newId: () -> String) {
     }
 
     private fun failed(e: LightEvent.TorchFailed) {
-        // En misslyckad släckning får nytt försök när bekräftelsen uteblir, inte direkt i en snurra.
+        // A failed turn-off is retried when the confirmation fails to arrive, not in a tight loop.
         if (e.requestId == requestId && state is LightState.TurningOn) {
             fail(if (e.busy) LightProblem.CAMERA_BUSY else LightProblem.TURN_ON_FAILED)
         }
@@ -353,12 +353,12 @@ class LightMachine(private val newId: () -> String) {
         }
     }
 
-    /** Misslyckad tändning. Ingen session har skapats. */
+    /** Failed to turn on. No session has been created. */
     private fun fail(problem: LightProblem) {
         pending = null
         state = LightState.Failed(problem, maybeLit = false)
         if (problem == LightProblem.NOT_CONFIRMED) {
-            // Släck för säkerhets skull, om tändningen skulle gå igenom i efterhand.
+            // Turn off to be safe, in case the command goes through after the fact.
             requestId++
             fx += LightEffect.SetTorch(false, requestId)
         }

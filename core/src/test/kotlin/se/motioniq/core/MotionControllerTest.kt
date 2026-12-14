@@ -59,7 +59,7 @@ class MotionControllerTest {
             listener = null
         }
 
-        /** Status ändras utanför appen, till exempel via systempanelen. */
+        /** Status changes outside the app, for example from the system panel. */
         fun external(on: Boolean) {
             lit = on
             listener?.invoke(TorchSignal.Mode(on))
@@ -180,7 +180,7 @@ class MotionControllerTest {
         fun lightUp() {
             controller.toggle()
             pass(50)
-            assertTrue("ska vara tänd men är $light", light is LightState.On)
+            assertTrue("should be on but is $light", light is LightState.On)
         }
     }
 
@@ -190,10 +190,10 @@ class MotionControllerTest {
         Rig(this, settings).body()
     }
 
-    // --- Manuell lampa och timer ---
+    // --- Manual light and timer ---
 
     @Test
-    fun `knappen tander och slacker och sessionen raknas en gang`() = rig(AppSettings()) {
+    fun `the button turns on and off and the session counts once`() = rig(AppSettings()) {
         controller.toggle()
         assertEquals(LightState.TurningOn(LightMode.FLASHLIGHT), light)
         pass(50)
@@ -210,7 +210,7 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `timern slacker vid deadline`() = rig(AppSettings()) {
+    fun `the timer turns off at the deadline`() = rig(AppSettings()) {
         lightUp()
         pass(29_800)
         assertTrue(torch.lit)
@@ -220,19 +220,19 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `acceptans 06 gammalt jobb slacker inte ny session`() = rig(AppSettings()) {
+    fun `acceptance 06 old job does not turn off a new session`() = rig(AppSettings()) {
         lightUp()
         pass(20_000)
         controller.toggle()
         pass(50)
         lightUp()
         pass(15_000)
-        assertTrue("gammal deadline har passerat", torch.lit)
+        assertTrue("the old deadline has passed", torch.lit)
         assertEquals("s2", on.sessionId)
     }
 
     @Test
-    fun `acceptans 06 rotation behaller sessionen`() = rig(AppSettings()) {
+    fun `acceptance 06 rotation keeps the session`() = rig(AppSettings()) {
         lightUp()
         val before = on
         controller.setForeground(true)
@@ -240,7 +240,7 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `manuell forlangning upp till taket`() = rig(AppSettings(timeoutSeconds = 5)) {
+    fun `manual extension up to the cap`() = rig(AppSettings(timeoutSeconds = 5)) {
         lightUp()
         controller.addTime()
         assertEquals(15_000L, on.deadline - on.startedAt)
@@ -254,7 +254,7 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `nya installningar galler nasta tandning`() = rig(AppSettings()) {
+    fun `new settings apply the next time it turns on`() = rig(AppSettings()) {
         lightUp()
         controller.updateSettings(AppSettings(timeoutSeconds = 60))
         assertEquals(30_000L, on.deadline - on.startedAt)
@@ -265,7 +265,7 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `processorn halls vaken bara under sessionen och med tak`() = rig(AppSettings()) {
+    fun `the processor is only kept awake during the session with a cap`() = rig(AppSettings()) {
         assertNull(awakeFor)
         lightUp()
         assertEquals(100_000.0, awakeFor!!.toDouble(), 100.0)
@@ -274,10 +274,10 @@ class MotionControllerTest {
         assertNull(awakeFor)
     }
 
-    // --- Hårdvarufel ---
+    // --- Hardware errors ---
 
     @Test
-    fun `acceptans 08 slackt via systempanel och dubbla callbacks`() = rig(AppSettings()) {
+    fun `acceptance 08 turned off from system panel and duplicate callbacks`() = rig(AppSettings()) {
         lightUp()
         torch.external(true)
         torch.external(false)
@@ -288,7 +288,7 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `acceptans 08 kameran oppnas`() = rig(AppSettings()) {
+    fun `acceptance 08 camera is opened`() = rig(AppSettings()) {
         lightUp()
         torch.lit = false
         torch.listener!!(TorchSignal.Unavailable)
@@ -296,13 +296,13 @@ class MotionControllerTest {
         assertEquals(listOf(EndReason.CAMERA_UNAVAILABLE), log.ended.map { it.third })
         controller.toggle()
         assertEquals(LightState.Failed(LightProblem.CAMERA_BUSY, maybeLit = false), light)
-        assertEquals("misslyckade starter räknas inte", 1, log.started.size)
+        assertEquals("failed starts are not counted", 1, log.started.size)
         torch.external(false)
         lightUp()
     }
 
     @Test
-    fun `misslyckad start raknas inte och kan goras om`() = rig(AppSettings()) {
+    fun `failed start does not count and can be retried`() = rig(AppSettings()) {
         torch.failNext = true
         controller.toggle()
         pass(50)
@@ -313,7 +313,7 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `utebliven bekraftelse ger fel och slackkommando`() = rig(AppSettings()) {
+    fun `missing confirmation gives an error and a turn off command`() = rig(AppSettings()) {
         torch.confirms = false
         controller.toggle()
         pass(3_200)
@@ -323,7 +323,7 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `missad callback raddas av omkontrollen`() = rig(AppSettings()) {
+    fun `a missed callback is rescued by the recheck`() = rig(AppSettings()) {
         torch.confirms = false
         controller.toggle()
         torch.lit = true
@@ -332,14 +332,14 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `misslyckad slackning forsoker igen och varnar sedan`() = rig(AppSettings()) {
+    fun `failed turn off retries and then warns`() = rig(AppSettings()) {
         lightUp()
         torch.refusesOff = true
         controller.toggle()
         pass(5_000)
         assertEquals(LightState.Failed(LightProblem.TURN_OFF_FAILED, maybeLit = true), light)
         assertEquals(3, torch.commands.count { !it })
-        assertTrue("sessionen är inte slut förrän lampan är släckt", log.ended.isEmpty())
+        assertTrue("the session is not over until the light is off", log.ended.isEmpty())
         torch.refusesOff = false
         controller.toggle()
         pass(50)
@@ -348,7 +348,7 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `slackning under tandning vinner`() = rig(AppSettings()) {
+    fun `turning off while turning on wins`() = rig(AppSettings()) {
         controller.toggle()
         controller.toggle()
         pass(100)
@@ -358,14 +358,14 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `extern lampa tas inte over men gar att slacka med knappen`() = rig {
+    fun `external light is not taken over but the button can turn it off`() = rig {
         torch.external(true)
         assertTrue(controller.state.value.externalTorch)
         shake()
         assertEquals(LightState.Off, light)
         assertTrue(torch.lit)
         pass(60_000)
-        assertTrue("ingen timer på någon annans lampa", torch.lit)
+        assertTrue("no timer on someone else's light", torch.lit)
         controller.toggle()
         pass(50)
         assertFalse(torch.lit)
@@ -374,7 +374,7 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `saknad behorighet eller blixt ger fel utan session`() = rig(AppSettings()) {
+    fun `missing permission or flash gives an error without a session`() = rig(AppSettings()) {
         permission = false
         controller.toggle()
         assertEquals(LightState.Failed(LightProblem.NO_PERMISSION, maybeLit = false), light)
@@ -387,10 +387,10 @@ class MotionControllerTest {
         assertTrue(torch.commands.isEmpty())
     }
 
-    // --- Gester ---
+    // --- Gestures ---
 
     @Test
-    fun `dubbelskakning tander och nasta slacker`() = rig {
+    fun `double shake turns on and the next turns off`() = rig {
         shake()
         assertTrue(light is LightState.On)
         assertEquals(StartSource.SHAKE, log.started.single().source)
@@ -401,13 +401,13 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `skakstyrning ar av fran borjan och sensorerna ligger nere`() = rig(AppSettings()) {
+    fun `shake control is off at first and the sensors are idle`() = rig(AppSettings()) {
         assertNull(motion.request)
         assertFalse(monitor.enabled)
     }
 
     @Test
-    fun `acceptans 02 tackt eller okand narhetssensor blockerar tandning`() = rig {
+    fun `acceptance 02 covered or unknown proximity sensor blocks turning on`() = rig {
         motion.onProximity!!(true)
         shake()
         assertEquals(LightState.Off, light)
@@ -418,7 +418,7 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `okand narhetssensor blockerar och syns som begransning`() = runTest {
+    fun `unknown proximity sensor blocks and shows as a limitation`() = runTest {
         val r = Rig(this, AppSettings())
         r.motion.covered = null
         r.controller.updateSettings(shaking)
@@ -428,7 +428,7 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `fickskyddet stoppar aldrig slackning`() = rig {
+    fun `pocket guard never stops turning off`() = rig {
         shake()
         feed(1_500)
         motion.onProximity!!(true)
@@ -437,7 +437,7 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `acceptans 03 endast 800 ms stabilt nedat slacker aven med tackt sensor`() = rig {
+    fun `acceptance 03 only 800 ms steady face down turns off even when covered`() = rig {
         shake()
         motion.onProximity!!(true)
         feed(600, z = -GRAVITY)
@@ -449,7 +449,7 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `tandning med skarmen nedat slacks forst efter att telefonen lyfts`() = rig(AppSettings()) {
+    fun `turned on face down it only turns off after the phone was lifted`() = rig(AppSettings()) {
         lightUp()
         feed(3_000, z = -GRAVITY)
         assertTrue(light is LightState.On)
@@ -459,24 +459,24 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `flip to off kan stangas av`() = rig(shaking.copy(flipToOff = false)) {
+    fun `flip to off can be disabled`() = rig(shaking.copy(flipToOff = false)) {
         shake()
         feed(2_000, z = -GRAVITY)
         assertTrue(light is LightState.On)
     }
 
     @Test
-    fun `fordrojda handelser tander inte`() = rig {
+    fun `delayed events do not turn on`() = rig {
         shake(lagMs = 1_200)
         assertEquals(LightState.Off, light)
     }
 
     @Test
-    fun `gest som borjade medan ljuset lyste tander inte igen`() = rig(shaking.copy(timeoutSeconds = 5)) {
+    fun `gesture that began while lit does not turn on again`() = rig(shaking.copy(timeoutSeconds = 5)) {
         lightUp()
         feed(4_700)
         feed(20, z = 24.0)
-        // Timern hinner släcka mellan topparna.
+        // The timer turns off in between the peaks.
         feed(460)
         feed(20, z = 24.0)
         feed(200)
@@ -486,7 +486,7 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `acceptans 05 lutning forlanger med sensorflode`() = rig(shaking.copy(smartTimeout = true)) {
+    fun `acceptance 05 tilt extends with a sensor stream`() = rig(shaking.copy(smartTimeout = true)) {
         lightUp()
         feed(24_800)
         var degrees = 0.0
@@ -500,11 +500,11 @@ class MotionControllerTest {
         assertEquals(listOf(45_000L, 60_000L, 75_000L, 90_000L, 90_000L), deadlines)
         assertEquals(LightState.Off, light)
         shake()
-        assertEquals("taket håller, först en ny gest tänder", 2, log.started.size)
+        assertEquals("the cap holds, only a new gesture turns on", 2, log.started.size)
     }
 
     @Test
-    fun `vibration bara nar ljuset verkligen andrats`() = rig(AppSettings(vibrate = true)) {
+    fun `vibration only when the light really changed`() = rig(AppSettings(vibrate = true)) {
         torch.failNext = true
         controller.toggle()
         pass(50)
@@ -516,10 +516,10 @@ class MotionControllerTest {
         assertEquals(2, vibrations)
     }
 
-    // --- Lägen, livscykel och bakgrund ---
+    // --- Modes, lifecycle and background ---
 
     @Test
-    fun `lagesbyte slacker men tander inte det andra`() = rig(AppSettings()) {
+    fun `mode change turns off but does not turn on the other`() = rig(AppSettings()) {
         lightUp()
         controller.updateSettings(AppSettings(mode = LightMode.CANDLE))
         pass(50)
@@ -527,11 +527,11 @@ class MotionControllerTest {
         assertEquals(EndReason.MODE_CHANGED, log.ended.single().third)
         controller.toggle()
         assertEquals(LightMode.CANDLE, on.mode)
-        assertNull("stearinljus håller inte processorn vaken", awakeFor)
+        assertNull("the candle does not keep the processor awake", awakeFor)
     }
 
     @Test
-    fun `acceptans 07 stearinljus utan kamera stangs vid las`() = rig(AppSettings(mode = LightMode.CANDLE)) {
+    fun `acceptance 07 candle without camera closes on lock`() = rig(AppSettings(mode = LightMode.CANDLE)) {
         permission = false
         controller.toggle()
         assertTrue(light is LightState.On)
@@ -542,7 +542,7 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `lampan slacks nar appen lamnas utan bakgrundsstod och allt frigors`() = rig {
+    fun `leaving the app without background turns off and releases everything`() = rig {
         shake()
         controller.setForeground(false)
         pass(100)
@@ -554,7 +554,7 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `bakgrundslage behaller lampan och byter till vackande sensor`() = rig(shaking.copy(background = true)) {
+    fun `background mode keeps the light and switches to the wake-up sensor`() = rig(shaking.copy(background = true)) {
         controller.setService(true)
         shake()
         controller.setForeground(false, screenOff = true)
@@ -566,7 +566,7 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `acceptans 11 stoppad tjanst slacker och frigor`() = rig(shaking.copy(background = true)) {
+    fun `acceptance 11 stopped service turns off and releases`() = rig(shaking.copy(background = true)) {
         controller.setService(true)
         controller.setForeground(false)
         shake()
@@ -581,7 +581,7 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `i bakgrunden reagerar bara ficklampan`() =
+    fun `only the flashlight responds in the background`() =
         rig(shaking.copy(background = true, mode = LightMode.CANDLE)) {
             controller.setService(true)
             assertTrue(MonitorLimit.CANDLE_NEEDS_SCREEN in monitor.limits)
@@ -590,14 +590,14 @@ class MotionControllerTest {
         }
 
     @Test
-    fun `saknade sensorer visas arligt`() = runTest {
+    fun `missing sensors are shown honestly`() = runTest {
         val r = Rig(this, AppSettings())
         r.motion.hasProximity = false
         r.motion.hasWakeUpAccelerometer = false
         r.controller.updateSettings(shaking.copy(background = true))
         assertEquals(setOf(MonitorLimit.NO_PROXIMITY, MonitorLimit.NO_WAKE_UP_SENSOR), r.monitor.limits)
         r.shake()
-        assertTrue("fungerar utan närhetssensor", r.light is LightState.On)
+        assertTrue("works without a proximity sensor", r.light is LightState.On)
         r.controller.toggle()
         r.pass(50)
         r.motion.hasAccelerometer = false
@@ -607,35 +607,35 @@ class MotionControllerTest {
         r.lightUp()
     }
 
-    // --- Personlig profil ---
+    // --- Personal profile ---
 
     private fun profile(positive: DoubleArray, negative: DoubleArray) =
         ShakeProfile(List(5) { positive }, List(5) { negative }, Sensitivity.NORMAL, 50)
 
-    // Ungefär det fönster som shake() ger.
+    // Roughly the window that shake() produces.
     private val likeShake = doubleArrayOf(.47, .23, .34, .04)
     private val other = doubleArrayOf(1.0, 1.0, 1.0, 1.0)
     private val calm = doubleArrayOf(0.0, 0.0, 0.0, 0.0)
 
     @Test
-    fun `acceptans 10 profilen styr endast tandning`() = rig {
+    fun `acceptance 10 the profile only controls turning on`() = rig {
         controller.updateProfiles(ProfileBook().calibrated(profile(other, likeShake)).activateCandidate())
         feed(1_200)
         shake()
-        assertEquals("nekad av profilen", LightState.Off, light)
+        assertEquals("rejected by the profile", LightState.Off, light)
         lightUp()
         feed(1_500)
         shake()
-        assertEquals("släckning går alltid", LightState.Off, light)
+        assertEquals("turning off always works", LightState.Off, light)
         assertEquals(EndReason.SHAKE, log.ended.single().third)
     }
 
     @Test
-    fun `personligt lage kraver uppvarmning`() = rig {
+    fun `personal mode requires warm-up`() = rig {
         controller.updateProfiles(ProfileBook().calibrated(profile(likeShake, calm)).activateCandidate())
         assertTrue(MonitorLimit.PERSONAL_WARM_UP in monitor.limits)
         shake()
-        assertEquals("ofullständigt fönster förkastas", LightState.Off, light)
+        assertEquals("an incomplete window is rejected", LightState.Off, light)
         feed(1_300)
         assertFalse(MonitorLimit.PERSONAL_WARM_UP in monitor.limits)
         shake()
@@ -643,16 +643,16 @@ class MotionControllerTest {
     }
 
     @Test
-    fun `skugglage jamfor men styr inte`() = rig {
+    fun `shadow mode compares but does not control`() = rig {
         controller.updateProfiles(ProfileBook().calibrated(profile(other, likeShake)))
         feed(1_200)
         shake()
-        assertTrue("grundregeln styr", light is LightState.On)
+        assertTrue("the basic rule is in control", light is LightState.On)
         assertEquals(listOf(false), shadow)
     }
 
     @Test
-    fun `fel skakning kan markas en gang och slacker`() = rig {
+    fun `a wrong shake can be marked once and turns off`() = rig {
         controller.updateProfiles(ProfileBook().calibrated(profile(likeShake, calm)).activateCandidate())
         feed(1_200)
         shake()
@@ -662,11 +662,11 @@ class MotionControllerTest {
         assertEquals(LightState.Off, light)
         assertNull(controller.takeFalseShake())
         lightUp()
-        assertFalse("knapptändning kan inte märkas", controller.state.value.canReportFalseShake)
+        assertFalse("a button start cannot be marked", controller.state.value.canReportFalseShake)
     }
 
     @Test
-    fun `lampan tands inte under inspelning`() = rig {
+    fun `the light does not turn on while recording`() = rig {
         lightUp()
         val seen = mutableListOf<MotionSample>()
         controller.beginCapture { seen += it }

@@ -121,7 +121,7 @@ fun ScreenTitle(text: String) = Text(
     modifier = Modifier.semantics { heading() },
 )
 
-/** Hela raden är tryckyta och läses upp som en enda strömbrytare. */
+/** The whole row is a touch target and is read out as a single switch. */
 @Composable
 fun SwitchRow(
     title: String,
@@ -181,8 +181,8 @@ fun duration(ms: Long): String {
 }
 
 /**
- * Begär kameratillstånd i det synliga gränssnittet precis när ficklampan behövs. Vid permanent
- * nekande visas vägen till telefonens inställningar.
+ * Asks for camera permission in the visible interface exactly when the flashlight is needed. If it
+ * is permanently denied, the way to the phone's settings is shown.
  */
 @Composable
 fun rememberCameraGate(granted: () -> Boolean): (onGranted: () -> Unit) -> Unit {

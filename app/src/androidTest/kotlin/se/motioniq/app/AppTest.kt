@@ -46,7 +46,7 @@ import se.motioniq.core.LightMode
 import se.motioniq.core.LightState
 import se.motioniq.core.StartSource
 
-/** Kör den riktiga appen med riktig kameratjänst, DataStore och Room på enhet eller emulator. */
+/** Runs the real app with the real camera service, DataStore and Room on a device or emulator. */
 @RunWith(AndroidJUnit4::class)
 class AppTest {
     @get:Rule(order = 0)
@@ -69,7 +69,7 @@ class AppTest {
         configure(AppSettings(introSeen = true))
         container.deleteProfiles()
         container.sessions.deleteAll()
-        await("tom historik") { container.sessions.records.first().isEmpty() }
+        await("empty history") { container.sessions.records.first().isEmpty() }
         scenario = ActivityScenario.launch(MainActivity::class.java)
     }
 
@@ -82,7 +82,7 @@ class AppTest {
 
     private fun configure(settings: AppSettings) {
         container.updateSettings { settings }
-        await("inställningar") { container.settings.first { it == settings } != null }
+        await("settings") { container.settings.first { it == settings } != null }
     }
 
     private fun <T> main(block: () -> T): T {
@@ -95,19 +95,22 @@ class AppTest {
     private fun await(what: String, check: suspend () -> Boolean) = runBlocking {
         val end = System.currentTimeMillis() + 8_000
         while (!check()) {
-            assertTrue("väntade förgäves på $what", System.currentTimeMillis() < end)
+            assertTrue("waited in vain for $what", System.currentTimeMillis() < end)
             Thread.sleep(50)
         }
     }
 
     private val light get() = container.controller.state.value.light
-    private fun awaitOn() = await("tänt ljus, nu $light") { light is LightState.On }
-    private fun awaitOff() = await("släckt ljus, nu $light") { light == LightState.Off }
+    private fun awaitOn() = await("light on, now $light") { light is LightState.On }
+    private fun awaitOff() = await("light off, now $light") { light == LightState.Off }
+    /** Reads the app's own texts, so that the tests work in every language. */
+    private fun text(id: Int, vararg args: Any): String = context.getString(id, *args)
+
     private fun click(text: String) =
         compose.onNode(hasText(text) and hasClickAction()).performClick()
 
     @Test
-    fun lampanTandsOchSlacksMedKnappen() {
+    fun buttonTurnsTheLightOnAndOff() {
         assumeTrue(container.torch.present)
         var hardware = false
         val callback = object : CameraManager.TorchCallback() {
@@ -120,11 +123,11 @@ class AppTest {
         try {
             compose.onNodeWithTag("light", useUnmergedTree = true).performClick()
             awaitOn()
-            await("hårdvaran tänd") { hardware }
+            await("hardware on") { hardware }
             assertTrue(container.awake.isHeld)
-            compose.onNodeWithText("Släck").assertIsDisplayed().performClick()
+            compose.onNodeWithText(text(R.string.turn_off)).assertIsDisplayed().performClick()
             awaitOff()
-            await("hårdvaran släckt") { !hardware }
+            await("hardware off") { !hardware }
             assertFalse(container.awake.isHeld)
         } finally {
             manager.unregisterTorchCallback(callback)
@@ -137,7 +140,7 @@ class AppTest {
     }
 
     @Test
-    fun rotationStartarInteOmTimern() {
+    fun rotationDoesNotRestartTheTimer() {
         assumeTrue(container.torch.present)
         compose.onNodeWithTag("light", useUnmergedTree = true).performClick()
         awaitOn()
@@ -145,13 +148,13 @@ class AppTest {
         scenario.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
         compose.waitForIdle()
         scenario.recreate()
-        compose.onNodeWithText("Släck").assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.turn_off)).assertIsDisplayed()
         assertEquals(before, light)
         scenario.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
     }
 
     @Test
-    fun lampanSlacksNarAppenLamnas() {
+    fun leavingTheAppTurnsOffTheLight() {
         assumeTrue(container.torch.present)
         compose.onNodeWithTag("light", useUnmergedTree = true).performClick()
         awaitOn()
@@ -161,23 +164,23 @@ class AppTest {
     }
 
     @Test
-    fun egenTidValiderasOchSparas() {
-        click("Egen tid")
+    fun customTimeIsValidatedAndSaved() {
+        click(text(R.string.timeout_custom))
         val fields = compose.onAllNodes(hasSetTextAction())
         fields[0].performTextReplacement("60")
         fields[1].performTextReplacement("1")
-        compose.onNodeWithText("Ange en tid mellan 5 sekunder och 60 minuter.").assertIsDisplayed()
-        compose.onNodeWithText("Spara").assertIsNotEnabled()
+        compose.onNodeWithText(text(R.string.timeout_error)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.save)).assertIsNotEnabled()
         fields[0].performTextReplacement("0")
         fields[1].performTextReplacement("37")
-        click("Spara")
-        await("sparad tid") { container.settings.value?.timeoutSeconds == 37 }
-        compose.waitUntil(5_000) { compose.onAllNodesWithText("Egen tid: 37 s").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Egen tid: 37 s").assertIsSelected()
+        click(text(R.string.save))
+        await("saved time") { container.settings.value?.timeoutSeconds == 37 }
+        compose.waitUntil(5_000) { compose.onAllNodesWithText(text(R.string.timeout_custom_value, text(R.string.duration_seconds, 37))).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(text(R.string.timeout_custom_value, text(R.string.duration_seconds, 37))).assertIsSelected()
     }
 
     @Test
-    fun stearinljusetStyrSkarmenOchAterstaller() {
+    fun candleControlsTheScreenAndRestoresIt() {
         configure(AppSettings(introSeen = true, mode = LightMode.CANDLE))
         compose.waitForIdle()
         main { container.controller.toggle() }
@@ -186,18 +189,18 @@ class AppTest {
         compose.mainClock.advanceTimeBy(500)
         assertTrue(windowFlag())
         assertTrue(brightness() in 0.05f..1f)
-        assertFalse("ingen kamera", container.awake.isHeld)
-        compose.onNodeWithText("Släck").performClick()
+        assertFalse("no camera", container.awake.isHeld)
+        compose.onNodeWithText(text(R.string.turn_off)).performClick()
         awaitOff()
         compose.mainClock.autoAdvance = true
-        await("återställd skärm") { !windowFlag() }
+        await("restored screen") { !windowFlag() }
         assertEquals(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE, brightness())
     }
 
     @Test
-    fun stearinljusetSlacksNarAppenLamnasAvenMedBakgrundslage() {
+    fun leavingTheAppTurnsOffTheCandleEvenInBackgroundMode() {
         configure(AppSettings(introSeen = true, mode = LightMode.CANDLE, shakeEnabled = true, background = true))
-        await("bakgrundsläge") { container.controller.state.value.backgroundRunning }
+        await("background mode") { container.controller.state.value.backgroundRunning }
         main { container.controller.toggle() }
         awaitOn()
         scenario.moveToState(Lifecycle.State.CREATED)
@@ -206,55 +209,55 @@ class AppTest {
     }
 
     @Test
-    fun bakgrundslagetBehallerLampanOchStoppasHelt() {
+    fun backgroundModeKeepsTheLightAndStopsCompletely() {
         assumeTrue(container.torch.present)
         configure(AppSettings(introSeen = true, shakeEnabled = true, background = true))
-        await("bakgrundsläge") { container.controller.state.value.backgroundRunning }
+        await("background mode") { container.controller.state.value.backgroundRunning }
         compose.onNodeWithTag("light", useUnmergedTree = true).performClick()
         awaitOn()
         scenario.moveToState(Lifecycle.State.CREATED)
         Thread.sleep(700)
-        assertTrue("lampan ska lysa vidare", light is LightState.On)
+        assertTrue("the light should stay on", light is LightState.On)
 
         context.startService(
             android.content.Intent(context, MonitorService::class.java).setAction(MonitorService.ACTION_STOP),
         )
         awaitOff()
-        await("stoppad tjänst") { !container.controller.state.value.backgroundRunning }
-        await("avstängt i inställningarna") { container.settings.value?.background == false }
+        await("stopped service") { !container.controller.state.value.backgroundRunning }
+        await("switched off in settings") { container.settings.value?.background == false }
         assertFalse(container.awake.isHeld)
     }
 
     @Test
-    fun flikarnaGarAttNaOchStatistikenGarAttRadera() {
-        click("Statistik")
-        compose.onNodeWithText("Inget att visa ännu").assertIsDisplayed()
+    fun tabsAreReachableAndStatisticsCanBeDeleted() {
+        click(text(R.string.nav_stats))
+        compose.onNodeWithText(text(R.string.stats_empty_title)).assertIsDisplayed()
         main {
             container.controller.updateSettings(AppSettings(introSeen = true, mode = LightMode.CANDLE))
             container.controller.toggle()
             container.controller.turnOff()
         }
-        compose.waitUntil(5_000) { compose.onAllNodesWithText("Tändningar").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Radera statistik").performScrollTo().performClick()
-        click("Radera")
+        compose.waitUntil(5_000) { compose.onAllNodesWithText(text(R.string.stats_count)).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(text(R.string.stats_delete)).performScrollTo().performClick()
+        click(text(R.string.delete))
         compose.waitUntil(5_000) {
-            compose.onAllNodesWithText("Inget att visa ännu").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText(text(R.string.stats_empty_title)).fetchSemanticsNodes().isNotEmpty()
         }
-        click("Träna")
-        compose.onNodeWithText("Lär appen din skakning").assertIsDisplayed()
-        click("Inställningar")
-        compose.onNodeWithText("Gester").assertIsDisplayed()
-        click("Hem")
-        compose.onNodeWithText("Skakstyrning av").assertIsDisplayed()
+        click(text(R.string.nav_train))
+        compose.onNodeWithText(text(R.string.train_title)).assertIsDisplayed()
+        click(text(R.string.nav_settings))
+        compose.onNodeWithText(text(R.string.settings_gestures)).assertIsDisplayed()
+        click(text(R.string.nav_home))
+        compose.onNodeWithText(text(R.string.shake_off)).assertIsDisplayed()
     }
 
     @Test
-    fun introduktionenGarAttHoppaOver() {
+    fun introductionCanBeSkipped() {
         configure(AppSettings())
-        compose.waitUntil(5_000) { compose.onAllNodesWithText("Prova skakning").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Hoppa över kalibrering").performScrollTo().performClick()
-        await("introduktionen klar") { container.settings.value?.introSeen == true }
-        assertFalse("skakstyrning är av tills den slås på", container.settings.value!!.shakeEnabled)
+        compose.waitUntil(5_000) { compose.onAllNodesWithText(text(R.string.intro_try)).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(text(R.string.intro_skip)).performScrollTo().performClick()
+        await("introduction done") { container.settings.value?.introSeen == true }
+        assertFalse("shake control is off until it is switched on", container.settings.value!!.shakeEnabled)
     }
 
     private fun windowFlag(): Boolean {

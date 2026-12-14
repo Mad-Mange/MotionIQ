@@ -3,7 +3,7 @@ package se.motioniq.core
 import kotlin.math.pow
 import kotlin.math.sqrt
 
-/** Kalibrerad klassificerare med närmaste medelvektor. Indata är redan normerad med fasta skalor. */
+/** Calibrated nearest-centroid classifier. Inputs are already normalised with fixed scales. */
 class PersonalShake(yes: List<DoubleArray>, no: List<DoubleArray>) {
     private val positive = center(yes)
     private val negative = center(no)

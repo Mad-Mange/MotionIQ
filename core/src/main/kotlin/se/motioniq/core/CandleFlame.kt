@@ -3,7 +3,7 @@ package se.motioniq.core
 import kotlin.math.PI
 import kotlin.math.sin
 
-/** [glow] är ljusstyrkan och [spread] lågans utbredning, båda runt 1. */
+/** [glow] is the brightness and [spread] the extent of the flame, both around 1. */
 data class FlameFrame(val glow: Float, val spread: Float) {
     companion object {
         val STILL = FlameFrame(1f, 1f)
@@ -11,8 +11,8 @@ data class FlameFrame(val glow: Float, val spread: Float) {
 }
 
 /**
- * Två långsamma oregelbundna kurvor. Varje kurva är en summa av sinusvågor vars perioder inte går
- * jämnt upp i varandra. Den snabbaste vågen ligger under 1 Hz, långt från blinkningar som kan störa.
+ * Two slow irregular curves. Each curve is a sum of sine waves whose periods do not divide evenly
+ * into each other. The fastest wave is below 1 Hz, far from flashing that could disturb anyone.
  */
 object CandleFlame {
     const val MAX_DIM = 0.28f

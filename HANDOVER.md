@@ -1,85 +1,83 @@
-# Överlämning · MotionIQ 0.1.0
+# Handover · MotionIQ 0.1.0
 
-2026-12-14. Alla steg i AGENTS.md är genomförda. Appen är **inte provad på fysisk telefon**, så gesternas träffsäkerhet, batteriförbrukning och funktion med låst skärm är obevisade.
+2026-12-14. All steps in AGENTS.md are done. The app has **not been tested on a physical phone**, so gesture accuracy, battery use and behaviour on a locked screen are unproven.
 
-## Leverans
+## Deliverables
 
 | | |
 |---|---|
-| Debug-APK | `app\build\outputs\apk\debug\app-debug.apk` (13,3 MB) |
-| SHA-256 | `f31bf421819713f89cdebe793c8821b6170bc0dc52610ddf91488f5a6651b855` |
-| Release | `app\build\outputs\apk\release\app-release-unsigned.apk` (1,7 MB), osignerad |
+| Release APK | `MotionIQ-0.1.0.apk` under [Releases](https://github.com/Mad-Mange/MotionIQ/releases), signed and minified |
+| Signing certificate, SHA-256 | `9bd12e6d17baca604437afc0a670f56b4e6b99fbe9bbeb0c2098debf008137d1` |
+| Debug APK | `app\build\outputs\apk\debug\app-debug.apk` after a build of your own |
 
-APK-filerna ligger inte i Git. Bygg dem enligt README. Ett eget bygge får en annan kontrollsumma, eftersom debugnyckeln skiljer sig mellan datorer.
+The signing key is not in Git. Updates must be signed with the same key, otherwise the app has to be uninstalled first.
 
-## Testutfall
+## Test results
 
-| Kommando | Utfall |
+| Command | Result |
 |---|---|
-| `gradlew.bat clean :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` | Godkänt |
-| – `:core:test` | 99 tester, 0 fel |
-| – `:app:testDebugUnitTest` | 15 tester, 0 fel |
-| – `:app:lintDebug` | 0 anmärkningar |
-| `gradlew.bat :app:connectedDebugAndroidTest` | 9 tester, 0 fel, 0 överhoppade. Emulator, Android 16 (API 36) |
-| `gradlew.bat :app:assembleRelease` | Godkänt. Röktestad i emulator med debugnyckel: skaka, släck, statistik |
+| `gradlew.bat clean :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` | Passed |
+| – `:core:test` | 99 tests, 0 failures |
+| – `:app:testDebugUnitTest` | 15 tests, 0 failures |
+| – `:app:lintDebug` and `:app:lintRelease` | 0 issues |
+| `gradlew.bat :app:connectedDebugAndroidTest` | 9 tests, 0 failures, 0 skipped. Emulator, Android 16 (API 36) |
+| `gradlew.bat :app:assembleRelease` | Passed. Smoke tested in the emulator in English: button, shake on and off, candle, all tabs. In Swedish: Home and Statistics |
 
-- **Mutationsprov:** elva avsiktliga fel lades in i `core`. Nio fångades direkt. De två andra ledde till `LightMachineTest` och fångas nu.
-- **Borttaget test:** ett instrumenterat test som kontrollerade att övervakningen är av från början är borttaget (10 → 9). Samma sak täcks av `skakstyrning ar av fran borjan och sensorerna ligger nere` i `core`, och uppmättes i emulatorn: 0 sensoranslutningar av, 2 på.
+- **Mutation check:** eleven deliberate bugs were put into `core`. Nine were caught right away. The other two led to `LightMachineTest` and are now caught.
+- **Removed test:** an instrumented test that checked that monitoring is off at first has been removed. The same thing is covered by `shake control is off at first and the sensors are idle` in `core`, and was measured in the emulator: 0 sensor connections when off, 2 when on.
 
-## Testprotokoll (docs/ACCEPTANCE.md)
+## Test protocol (docs/ACCEPTANCE.md)
 
-Emulator: AVD `hb_test`, Android 16, app 0.1.0, **ingen väckande accelerometer**, simulerade sensorvärden. Tider är lästa ur kameratjänstens logg, inte med extern klocka.
+Emulator: Android 16, app 0.1.0, **no wake-up accelerometer**, simulated sensor values. Times were read from the camera service's log, not with an external clock. The emulator column was run before the interface was translated to English. The logic has not changed since.
 
-| ID | JUnit/Robolectric | Emulator | Telefon |
+| ID | JUnit/Robolectric | Emulator | Phone |
 |---|---|---|---|
-| 01 Toppavstånd | Godkänd | – | Ej körd |
-| 02 Fickskydd | Godkänd | Godkänd | **Ej körd, krävs** |
-| 03 Skärm nedåt | Godkänd | Godkänd | **Ej körd, krävs** |
-| 04 Egen tid | Godkänd | Godkänd | Ej körd |
-| 05 Smart Timeout | Godkänd, hela 30 s-serien | Godkänd, 15 s med tak 45 s: uppmätt 45 s | Ej körd |
-| 06 Gammal timer, rotation | Godkänd | Godkänd | Ej körd |
-| 07 Nekad kamera, stearinljus | Godkänd | Godkänd | **Ej körd, krävs** |
-| 08 Kamerakonflikt | Godkänd | Delvis: kameraappen godkänd, systempanelen ej körd | **Ej körd, krävs** |
-| 09 Statistik över midnatt | Godkänd | – | Ej körd |
-| 10 Kalibrering | Godkänd | Godkänd | Ej körd |
-| 11 Stopp och processdöd | Godkänd | Godkänd | **Ej körd, krävs** |
-| 12 Låst 15 min, 30 s timeout | – | Ej körd. Delprov: 15 s i tvingad doze uppmätt 15 s, 30 s med släckt skärm uppmätt 30 s | **Ej körd, krävs** |
-| 13 Batterisparläge, omstart | Ingen autostart i manifestet | Delvis: batterisparläge, utan väckande sensor och processdöd godkända. Omstart av enheten ej körd | **Ej körd, krävs** |
-| 14 Ficka 30 min, 30 gester | – | Ej körd | **Ej körd, krävs** |
-| 15 Batteri över två nätter | – | Ej körd | **Ej körd, krävs** |
-| 16 Reservlägen och tillgänglighet | Godkänd: saknad blixt och sensorer | Delvis: nekad notis och 200 % text godkända. TalkBack ej körd | Ej körd |
+| 01 Peak spacing | Passed | – | Not run |
+| 02 Pocket guard | Passed | Passed | **Not run, required** |
+| 03 Face down | Passed | Passed | **Not run, required** |
+| 04 Custom time | Passed | Passed | Not run |
+| 05 Smart Timeout | Passed, the whole 30 s series | Passed, 15 s with a 45 s cap: measured 45 s | Not run |
+| 06 Old timer, rotation | Passed | Passed | Not run |
+| 07 Denied camera, candle | Passed | Passed | **Not run, required** |
+| 08 Camera conflict | Passed | Partly: camera app passed, system panel not run | **Not run, required** |
+| 09 Statistics across midnight | Passed | – | Not run |
+| 10 Calibration | Passed | Passed | Not run |
+| 11 Stop and process death | Passed | Passed | **Not run, required** |
+| 12 Locked for 15 min, 30 s timeout | – | Not run. Partial test: 15 s in forced doze measured 15 s, 30 s with the screen off measured 30 s | **Not run, required** |
+| 13 Battery saver, reboot | No autostart in the manifest | Partly: battery saver, no wake-up sensor and process death passed. Device reboot not run | **Not run, required** |
+| 14 Pocket for 30 min, 30 gestures | – | Not run | **Not run, required** |
+| 15 Battery over two nights | – | Not run | **Not run, required** |
+| 16 Fallbacks and accessibility | Passed: missing flash and sensors | Partly: denied notification and 200% text passed. TalkBack not run | Not run |
 
-## Nästa test på telefon
+## Next test on a phone
 
-Anteckna modell, Android-version och vad **Inställningar → Telefonens delar** visar.
+Note the model, the Android version and what **Settings → Phone hardware** shows.
 
-1. **Grunden, 5 min.** Installera. Tänd och släck med knapp, skakning och skärmen nedåt. Prova i mörkt rum utan att täcka sensorn.
-2. **Kamerakonflikt, 2 min.** Tänd, öppna kameraappen. Tänd igen och släck via systempanelen. Appen ska visa rätt läge båda gångerna.
-3. **Låst skärm, 20 min (12, 13).** Slå på bakgrundsläget, lås i 15 min, skaka och ta tid på 30 s. Upprepa i batterisparläge och efter omstart av telefonen.
-4. **Fickan, 30 min (14).** Mål: 0 oavsiktliga tändningar och minst 27 av 30 avsiktliga. Ändra känsligheten om det inte nås.
-5. **Batteri, två nätter (15).** Samma inställningar, övervakning av respektive på.
-6. **TalkBack (16).** Kontrollera att Släck går att nå i båda ljuslägena och i notisen.
+1. **Basics, 5 min.** Install. Turn on and off with the button, a shake and face down. Try in a dark room without covering the sensor.
+2. **Camera conflict, 2 min.** Turn on, open the camera app. Turn on again and turn off from the system panel. The app should show the right status both times.
+3. **Locked screen, 20 min (12, 13).** Switch on background mode, lock for 15 min, shake and time the 30 s. Repeat with battery saver and after rebooting the phone.
+4. **Pocket, 30 min (14).** Target: 0 accidental starts and at least 27 of 30 intentional ones. Change the sensitivity if it is not reached.
+5. **Battery, two nights (15).** Same settings, monitoring off and on respectively.
+6. **TalkBack (16).** Check that Turn off can be reached in both light modes and in the notification.
 
-## Kända begränsningar
+## Known limitations
 
-- **Tröskelvärdena är oprövade.** Alla gester hittills är konstgjorda och nästan identiska. Att profilen klarade provet i emulatorn säger inget om riktiga skakningar.
-- **Bara Android 16 är körd.** Appen tillåter Android 8 till 15 och siktar på API 37, men ingen av dem är testad.
-- **Utan väckande rörelsesensor kan skakning med släckt skärm utebli.** Appen visar en varning om det.
-- **Närhetssensorn är på så länge övervakningen är på.** Vissa telefoner har en virtuell närhetssensor som kanske bara fungerar i samtal. Då blockeras tändning med skakning, medan knappen fungerar.
-- **Tillverkares batterihantering kan stoppa bakgrundstjänsten.** Den startar inte om sig själv. Öppna appen igen.
-- **Kalibrera om** i dialogen om ändrad känslighet öppnar sidan Träna. Inspelningen startas med ett tryck till där.
-- **Batteriskillnad visas inte i statistiken.** Den går inte att mäta meningsfullt för korta ljuspass.
+- **The thresholds are unproven.** All gestures so far are artificial and almost identical. That the profile passed its test in the emulator says nothing about real shakes.
+- **Only Android 16 has been run.** The app allows Android 8 to 15 and targets API 37, but none of them has been tested.
+- **Without a wake-up motion sensor, shakes may be missed while the screen is off.** The app shows a warning about it.
+- **The proximity sensor is on for as long as monitoring is on.** Some phones have a virtual proximity sensor that may only work during calls. Shakes then cannot turn on the light, but the button still works.
+- **Manufacturers' battery management may stop the background service.** It does not restart by itself. Open the app again.
+- **Recalibrate** in the dialog about changed sensitivity opens the Train page. One more tap there starts the recording.
+- **The statistics do not show battery change.** It cannot be measured meaningfully for short sessions.
 
-## Beslut att känna till
+## Decisions worth knowing
 
-- Skakning rör aldrig en lampa som tänts av en annan app. Knappen och notisen kan släcka den.
-- Vibration är av från början.
-- `setTorchMode` fungerade utan kameratillstånd i emulatorn. Appen begär det ändå, eftersom specifikationen säger det och förgrundstjänsten av typen `camera` kräver det.
-- Google Play kräver en motivering för den tjänsttypen, och releasebygget behöver en egen signeringsnyckel. Inget av det är gjort.
+- A shake never touches a light that another app turned on. The button and the notification can turn it off.
+- Vibration is off from the start.
+- The interface is in English by default with a Swedish translation in `values-sv`. The original brief asked for Swedish only.
+- `setTorchMode` worked without camera permission in the emulator. The app asks for it anyway, because the specification says so and the foreground service of type `camera` requires it.
+- Google Play requires a justification for that service type. That has not been done.
 
-## Ändrade filer
+## Origin
 
-- **Flyttade:** `starter/MotionCore.kt` och `tests/Smoke.kt` ligger oförändrade i `docs/ursprung/` med ändelsen `.txt`. START_HERE.txt nämner fortfarande de gamla platserna.
-- **Omskriven:** `README.md`.
-- **Oförändrade:** `AGENTS.md`, `START_HERE.txt`, `docs/*.md`.
-- **Nya:** `core/`, `app/`, `gradle/`, Gradle-filerna i roten, `gradlew`, `gradlew.bat`, `.gitignore`, `.gitattributes`, `local.properties` (ignoreras av Git), `HANDOVER.md`.
+`starter/MotionCore.kt` and `tests/Smoke.kt` from the original brief are unchanged in `docs/original/` with the extension `.txt`. START_HERE.txt still mentions their old locations. The brief and the specification were translated from Swedish.

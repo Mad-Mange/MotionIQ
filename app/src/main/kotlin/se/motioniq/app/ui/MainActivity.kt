@@ -72,13 +72,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(bars, bars)
         setContent { MotionIqTheme { AppRoot(model, train, stats) } }
 
-        // Körs även när aktiviteten är stoppad, så att skärmen återställs direkt vid lås.
+        // Also runs while the activity is stopped, so that the screen is restored immediately on lock.
         lifecycleScope.launch {
             combine(model.control, model.candle) { control, candle ->
                 if (control.light.isCandle) candle.brightness else null
             }.distinctUntilChanged().collect(::applyCandleWindow)
         }
-        // Bakgrundsläget får bara startas härifrån, medan appen syns.
+        // Background mode may only be started from here, while the app is visible.
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 model.settings.map { s ->
@@ -97,22 +97,22 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Tillståndet kan ha ändrats i telefonens inställningar.
+        // The permission may have changed in the phone's settings.
         container.controller.refreshCapabilities()
     }
 
     override fun onStop() {
         super.onStop()
-        // Vid rotation fortsätter sessionen som om inget hänt.
+        // On rotation the session continues as if nothing had happened.
         if (!isChangingConfigurations) {
             val screenOff = !getSystemService(PowerManager::class.java).isInteractive
             container.controller.setForeground(false, screenOff)
         }
     }
 
-    /** Null återställer skärmen. Ljusstyrka och skärmlås ändras bara medan stearinljuset brinner. */
+    /** Null restores the screen. Brightness and keep-awake are only changed while the candle burns. */
     private fun applyCandleWindow(brightness: Float?) {
-        // Systemfälten får vara kvar. Att dölja dem ger första gången en systemruta över släckknappen.
+        // The system bars stay. Hiding them shows a system dialog over the Turn off button the first time.
         window.attributes = window.attributes.apply {
             screenBrightness = when (brightness) {
                 null -> WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
@@ -191,7 +191,7 @@ fun AppRoot(model: MainViewModel, train: TrainViewModel, stats: StatsViewModel) 
     }
 }
 
-/** Finns på alla flikar så länge något lyser. */
+/** Present on every tab for as long as something is lit. */
 @Composable
 private fun OffBar(light: LightState, onOff: () -> Unit, onAdd: () -> Unit) {
     Row(
@@ -219,7 +219,7 @@ private fun OffBar(light: LightState, onOff: () -> Unit, onAdd: () -> Unit) {
 
 @Composable
 private fun Navigation(selected: Tab, onSelect: (Tab) -> Unit) {
-    // Fyra etiketter ryms inte bredvid varandra i 200 % text. De hålls därför nära normal storlek.
+    // Four labels do not fit side by side at 200% text. They are therefore kept close to normal size.
     val density = LocalDensity.current
     CompositionLocalProvider(
         LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(MAX_NAV_FONT_SCALE)),

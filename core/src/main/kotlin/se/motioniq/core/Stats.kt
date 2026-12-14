@@ -14,7 +14,7 @@ data class SessionRecord(
     val timeoutSeconds: Int,
     val autoExtensions: Int = 0,
     val manualExtensions: Int = 0,
-    /** Null medan ljuset lyser och för avbrutna sessioner, vars längd är okänd. */
+    /** Null while the light is on and for interrupted sessions, whose length is unknown. */
     val durationMs: Long? = null,
     val endReason: EndReason? = null,
 )
@@ -37,13 +37,13 @@ data class Stats(
     val buttonCount: Int,
     val endReasons: Map<EndReason, Int>,
     val autoExtensions: Int,
-    /** Sessioner som räknas som tändningar men saknar känd längd. */
+    /** Sessions that count as starts but have no known length. */
     val unknownDuration: Int,
     val days: List<DayStats>,
 )
 
 object StatsCalculator {
-    /** Antal räknas på startdygnet, lystid fördelas över de lokala dygn då ljuset faktiskt lyste. */
+    /** Starts are counted on the starting day, lit time is spread over the local days it was really lit. */
     fun compute(records: List<SessionRecord>, today: LocalDate, period: StatsPeriod): Stats {
         val items = records.map(::Item)
         val from = period.days?.let { today.minusDays(it - 1L) }
@@ -92,7 +92,7 @@ object StatsCalculator {
             record.durationMs?.let { splitByDay(record.startUtcMs, it, zone) } ?: emptyMap()
     }
 
-    /** Delar en monotont uppmätt längd vid lokal midnatt. Klarar även dygn på 23 och 25 timmar. */
+    /** Splits a monotonically measured length at local midnight. Also handles 23 and 25 hour days. */
     fun splitByDay(startUtcMs: Long, durationMs: Long, zone: ZoneId): Map<LocalDate, Long> {
         val result = LinkedHashMap<LocalDate, Long>()
         var at = startUtcMs

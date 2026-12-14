@@ -1,6 +1,6 @@
 plugins {
     alias(libs.plugins.android.application) apply false
-    // AGP 9 har inbyggt Kotlin. Raden låser bara vilken Kotlin-version som används.
+    // AGP 9 has built-in Kotlin. This line only pins which Kotlin version is used.
     alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.compose) apply false

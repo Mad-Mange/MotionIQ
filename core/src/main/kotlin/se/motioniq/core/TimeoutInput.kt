@@ -1,6 +1,6 @@
 package se.motioniq.core
 
-/** Validering av egen tid. Endast giltiga värden får sparas. */
+/** Validation of a custom time. Only valid values may be saved. */
 object TimeoutInput {
     const val MIN = 5
     const val MAX = 3600
@@ -8,7 +8,7 @@ object TimeoutInput {
 
     fun isValid(seconds: Int): Boolean = seconds in MIN..MAX
 
-    /** Tomt fält räknas som noll. Returnerar null om summan är ogiltig eller texten inte är ett tal. */
+    /** An empty field counts as zero. Returns null if the sum is invalid or the text is not a number. */
     fun parse(minutes: String, seconds: String): Int? {
         val m = field(minutes) ?: return null
         val s = field(seconds) ?: return null

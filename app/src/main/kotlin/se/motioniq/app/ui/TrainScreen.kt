@@ -59,7 +59,7 @@ import se.motioniq.core.TrainerHint
 import se.motioniq.core.TrainerPhase
 import se.motioniq.core.TrainerState
 
-/** Sensorerna används bara medan skärmen syns, och skärmen släcks inte mitt i ett pass. */
+/** The sensors are only used while the screen is visible, and the screen stays on during a session. */
 @Composable
 private fun CaptureWhileVisible(train: TrainViewModel, active: Boolean) {
     LifecycleStartEffect(train) {
@@ -360,7 +360,7 @@ private fun Result(train: TrainViewModel, state: TrainerState) {
             if (e.recommendStandard) R.string.result_recommend_standard else R.string.result_recommend_personal,
         ),
     )
-    // Rekommendationen styr bara vilken knapp som är framhävd. Användaren bestämmer alltid själv.
+    // The recommendation only decides which button is emphasised. The user always makes the choice.
     val (primary, secondary) = if (e.recommendStandard) {
         (R.string.result_keep_standard to train::keepStandard) to
             (R.string.result_activate to train::activateCandidate)
@@ -394,10 +394,10 @@ private fun BigButton(@StringRes label: Int, onClick: () -> Unit) {
     }
 }
 
-/** Visar två snabba skakningar och en paus. Står still om animationer är avstängda i telefonen. */
+/** Shows two quick shakes and a pause. Stands still if animations are turned off on the phone. */
 @Composable
 private fun ShakeIllustration(moving: Boolean) {
-    val transition = rememberInfiniteTransition(label = "skakning")
+    val transition = rememberInfiniteTransition(label = "shake")
     val angle by transition.animateFloat(
         initialValue = 0f,
         targetValue = 0f,
@@ -415,7 +415,7 @@ private fun ShakeIllustration(moving: Boolean) {
             },
             RepeatMode.Restart,
         ),
-        label = "vinkel",
+        label = "angle",
     )
     Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
         Icon(

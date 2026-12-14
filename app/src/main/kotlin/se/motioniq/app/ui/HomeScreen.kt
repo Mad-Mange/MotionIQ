@@ -118,7 +118,7 @@ fun HomeScreen(
     }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        // I liggande läge är höjden knapp. Knappen får aldrig hamna under raden med Släck.
+        // Height is scarce in landscape. The button must never end up underneath the Turn off row.
         val buttonSize = min(240.dp, maxHeight - 16.dp)
         if (maxWidth > maxHeight && maxWidth > 560.dp) {
             Row(
@@ -190,7 +190,7 @@ val MonitorLimit.text: Int
         MonitorLimit.BACKGROUND_REFUSED -> R.string.limit_background_refused
     }
 
-/** Återstående tid räknas alltid från sessionens deadline och startar därför aldrig om. */
+/** Time left is always computed from the session's deadline and therefore never restarts. */
 @Composable
 fun remainingMs(light: LightState.On): Long {
     val now by produceState(SystemClock.elapsedRealtime(), light.sessionId) {
@@ -209,7 +209,7 @@ fun endTime(light: LightState.On): String = remember(light.deadline) {
         .format(DateTimeFormatter.ofPattern("HH:mm:ss"))
 }
 
-/** Avrundar uppåt, så att 0:00 visas först när tiden är ute. */
+/** Rounds up, so that 0:00 only shows once the time is up. */
 fun countdown(ms: Long): String {
     val s = (ms + 999) / 1000
     return String.format(Locale.ROOT, "%d:%02d", s / 60, s % 60)
@@ -235,7 +235,7 @@ private fun LightButton(
             LightMode.CANDLE -> if (active) R.string.describe_candle_off else R.string.describe_candle_on
         },
     )
-    // Sluttiden läses upp i stället för nedräkningen, annars pratar TalkBack varje sekund.
+    // The end time is read out instead of the countdown, otherwise TalkBack would speak every second.
     val spoken = when {
         on != null -> stringResource(R.string.describe_lit, endTime(on))
         external -> stringResource(R.string.light_external)
@@ -278,7 +278,7 @@ private fun LightButton(
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(stringResource(R.string.ends_at, endTime(on)), textAlign = TextAlign.Center)
-                        // Ryms inte i cirkeln med stor text. Knappen Släck syns ändå längst ned.
+                        // Does not fit in the circle with large text. The Turn off button is still shown below.
                         if (LocalDensity.current.fontScale <= 1.3f) {
                             Text(
                                 stringResource(R.string.light_tap_to_turn_off),

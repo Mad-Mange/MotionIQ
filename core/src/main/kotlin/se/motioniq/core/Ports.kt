@@ -1,8 +1,8 @@
 package se.motioniq.core
 
-/** Monoton tid för allt som mäts, väggklocka enbart för statistikens datum. */
+/** Monotonic time for everything that is measured, wall clock only for the dates in the statistics. */
 interface Clock {
-    /** Millisekunder sedan start, räknar även vila (elapsedRealtime). */
+    /** Milliseconds since boot, including sleep (elapsedRealtime). */
     fun elapsed(): Long
     fun wallMillis(): Long
     fun zoneId(): String
@@ -14,24 +14,24 @@ sealed interface TorchSignal {
     data class Failed(val requestId: Long, val busy: Boolean) : TorchSignal
 }
 
-/** Signaler levereras på samma tråd som styr [MotionController]. */
+/** Signals are delivered on the same thread that drives [MotionController]. */
 interface TorchPort {
-    /** Telefonen har en bakre kamera med blixt. */
+    /** The phone has a rear camera with a flash. */
     val present: Boolean
     fun start(listener: (TorchSignal) -> Unit)
     fun set(on: Boolean, requestId: Long)
 
-    /** Begär aktuell status på nytt. */
+    /** Asks for the current status again. */
     fun recheck()
     fun stop()
 }
 
 data class MotionRequest(
     val rateHz: Int,
-    /** Väckande sensor, bara för övervakning med släckt skärm. */
+    /** Wake-up sensor, only for monitoring with the screen off. */
     val wakeUp: Boolean,
     val proximity: Boolean,
-    /** Tillåten buffring i hårdvaran. Noll ger omedelbar leverans. */
+    /** Allowed buffering in the hardware. Zero means immediate delivery. */
     val batchMs: Int,
 )
 
@@ -40,7 +40,7 @@ interface MotionPort {
     val hasWakeUpAccelerometer: Boolean
     val hasProximity: Boolean
 
-    /** Startar eller ändrar lyssnarna. Närhetssensorn rapporterar true när den är täckt. */
+    /** Starts or changes the listeners. The proximity sensor reports true when it is covered. */
     fun apply(request: MotionRequest, onSample: (MotionSample) -> Unit, onProximity: (Boolean) -> Unit)
     fun stop()
 }
@@ -54,7 +54,7 @@ data class SessionStart(
     val timeoutSeconds: Int,
 )
 
-/** Anropen köas i ordning av implementationen. Inget får blockera. */
+/** The implementation queues the calls in order. Nothing may block. */
 interface SessionLog {
     fun started(start: SessionStart)
     fun extended(id: String, autoExtensions: Int, manualExtensions: Int)
@@ -65,7 +65,7 @@ fun interface Haptics {
     fun tick()
 }
 
-/** Håller processorn vaken under en aktiv ficklampssession, alltid med ett hårt tak. */
+/** Keeps the processor awake during an active flashlight session, always with a hard cap. */
 interface AwakeGuard {
     fun hold(maxMs: Long)
     fun release()

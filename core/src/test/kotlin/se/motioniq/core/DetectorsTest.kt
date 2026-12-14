@@ -15,7 +15,7 @@ private const val STILL = 9.81
 private const val PEAK = 24.0
 
 class GestureDetectorTest {
-    /** Antal gester när topparna ligger på givna tider i ett 1 s långt pass. Portat från Smoke.kt. */
+    /** Number of gestures when the peaks are at the given times in a 1 s run. Ported from Smoke.kt. */
     private fun trace(peaks: Set<Int>, pocket: Boolean = false, step: Int = 20, end: Int = 1000): Int {
         val g = GestureDetector()
         return (0..end step step).count {
@@ -24,33 +24,33 @@ class GestureDetectorTest {
     }
 
     @Test
-    fun `en topp ger ingen gest`() = assertEquals(0, trace(setOf(100)))
+    fun `one peak gives no gesture`() = assertEquals(0, trace(setOf(100)))
 
     @Test
-    fun `tva toppar ger en gest och sparrtiden stoppar nasta`() =
+    fun `two peaks give one gesture and the cooldown stops the next`() =
         assertEquals(1, trace(setOf(100, 300, 500, 700)))
 
     @Test
-    fun `fickskydd blockerar`() = assertEquals(0, trace(setOf(100, 300), pocket = true))
+    fun `pocket guard blocks`() = assertEquals(0, trace(setOf(100, 300), pocket = true))
 
     @Test
-    fun `toppar langt isar ger ingen gest`() = assertEquals(0, trace(setOf(100, 800)))
+    fun `peaks far apart give no gesture`() = assertEquals(0, trace(setOf(100, 800)))
 
     @Test
-    fun `acceptans 01 endast 130 till 650 ms godtas`() {
+    fun `acceptance 01 only 130 to 650 ms is accepted`() {
         val results = listOf(129, 130, 650, 651).associateWith { gap -> trace(setOf(100, 100 + gap), step = 1) }
         assertEquals(mapOf(129 to 0, 130 to 1, 650 to 1, 651 to 0), results)
     }
 
     @Test
-    fun `acceptans 01 ny gest inom 1200 ms ignoreras men godtas efterat`() {
-        // Andra toppen vid 300 låser till 1500.
+    fun `acceptance 01 new gesture within 1200 ms is ignored but accepted later`() {
+        // The second peak at 300 locks until 1500.
         assertEquals(1, trace(setOf(100, 300, 1100, 1300), step = 10, end = 3000))
         assertEquals(2, trace(setOf(100, 300, 1600, 1800), step = 10, end = 3000))
     }
 
     @Test
-    fun `topparnas tider foljer med handelsen`() {
+    fun `the peak times come with the event`() {
         val g = GestureDetector()
         val shakes = (0..1000 step 20).mapNotNull {
             g.sample(it.toLong(), 0.0, 0.0, if (it == 100 || it == 360) PEAK else STILL, false) as? Gesture.DoubleShake
@@ -59,16 +59,16 @@ class GestureDetectorTest {
     }
 
     @Test
-    fun `skarm nedat kraver 800 ms och paverkas inte av fickskydd`() {
+    fun `face down requires 800 ms and ignores the pocket guard`() {
         val g = GestureDetector()
         for (t in 0..800 step 20) {
             val event = g.sample(t.toLong(), 0.0, 0.0, -STILL, pocket = true)
-            assertEquals("vid $t ms", t == 800, event == Gesture.FaceDown)
+            assertEquals("at $t ms", t == 800, event == Gesture.FaceDown)
         }
     }
 
     @Test
-    fun `lucka i provtagningen nollstaller`() {
+    fun `a gap in sampling resets`() {
         val g = GestureDetector()
         assertEquals(Gesture.None, g.sample(0, 0.0, 0.0, STILL, false))
         assertEquals(Gesture.None, g.sample(100, 0.0, 0.0, PEAK, false))
@@ -77,7 +77,7 @@ class GestureDetectorTest {
     }
 
     @Test
-    fun `gammal eller upprepad tidsstampel ignoreras`() {
+    fun `old or repeated timestamp is ignored`() {
         val g = GestureDetector()
         g.sample(100, 0.0, 0.0, STILL, false)
         assertEquals(Gesture.None, g.sample(100, 0.0, 0.0, PEAK, false))
@@ -85,11 +85,11 @@ class GestureDetectorTest {
     }
 
     @Test
-    fun `kansligheten styr troskeln`() {
+    fun `sensitivity controls the threshold`() {
         fun count(s: Sensitivity): Int {
             val g = GestureDetector(s.threshold)
             return (0..1000 step 20).count {
-                // 10 m/s² över gravitationen
+                // 10 m/s² above gravity
                 g.sample(it.toLong(), 0.0, 0.0, if (it == 100 || it == 300) 19.81 else STILL, false) is Gesture.DoubleShake
             }
         }
@@ -104,27 +104,27 @@ class PersonalShakeTest {
     private val neg = doubleArrayOf(.2, .2, .1, .1)
 
     @Test
-    fun `godtar egen gest och nekar vardagsrorelse`() {
+    fun `accepts own gesture and rejects everyday movement`() {
         val model = PersonalShake(List(5) { pos }, List(5) { neg })
         assertTrue(model.accepts(pos))
         assertFalse(model.accepts(neg))
     }
 
     @Test
-    fun `kan inte skilja lika klasser och nekar da`() =
+    fun `cannot tell equal classes apart and then rejects`() =
         assertFalse(PersonalShake(List(5) { pos }, List(5) { pos }).accepts(pos))
 
     @Test
-    fun `nekar det som ligger langt fran bada`() =
+    fun `rejects what is far from both`() =
         assertFalse(PersonalShake(List(5) { pos }, List(5) { neg }).accepts(doubleArrayOf(1.0, 1.0, 1.0, 1.0)))
 
     @Test(expected = IllegalArgumentException::class)
-    fun `kraver fem exempel per klass`() {
+    fun `requires five examples per class`() {
         PersonalShake(List(4) { pos }, List(5) { neg })
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun `kraver andliga varden`() {
+    fun `requires finite values`() {
         PersonalShake(List(5) { doubleArrayOf(.1, Double.NaN, .1, .1) }, List(5) { neg })
     }
 }
@@ -134,7 +134,7 @@ class ShakeFeaturesTest {
         (0..end step step).map { MotionSample(it.toLong(), 0.0, 0.0, if (it in peaks) PEAK else STILL) }
 
     @Test
-    fun `vektorn raknas och begransas enligt formeln`() {
+    fun `the vector is computed and clamped by the formula`() {
         val window = listOf(
             MotionSample(0, 0.0, 0.0, STILL),
             MotionSample(20, 0.0, 0.0, STILL + 12.0),
@@ -147,7 +147,7 @@ class ShakeFeaturesTest {
     }
 
     @Test
-    fun `samma inspelning ger samma vektor i kalibrering och drift`() {
+    fun `the same recording gives the same vector in calibration and live use`() {
         val samples = recording(setOf(1200, 1400))
         val recorder = ShakeRecorder(Sensitivity.NORMAL)
         val trained = samples.mapNotNull { recorder.sample(it) as? ShakeRecorder.Event.Shake }.single().vector
@@ -165,38 +165,38 @@ class ShakeFeaturesTest {
     }
 
     @Test
-    fun `fonstret slutar vid andra toppen`() {
+    fun `the window ends at the second peak`() {
         val window = MotionWindow()
         recording(setOf(1200, 1400)).forEach(window::add)
         val v = window.features(Gesture.DoubleShake(1200, 1400))!!
-        // 400..1400 ms med 20 ms steg är 51 prov, varav två starka.
+        // 400..1400 ms in 20 ms steps is 51 samples, two of them strong.
         assertEquals(2.0 / 51.0, v[3], 1e-9)
     }
 
     @Test
-    fun `ofullstandiga fonster forkastas`() {
+    fun `incomplete windows are rejected`() {
         val short = MotionWindow()
         recording(setOf(500, 700), end = 700).forEach(short::add)
-        assertNull("för kort uppvärmning", short.features(Gesture.DoubleShake(500, 700)))
+        assertNull("warm-up too short", short.features(Gesture.DoubleShake(500, 700)))
 
         val sparse = MotionWindow()
         recording(emptySet(), step = 100).forEach(sparse::add)
-        assertNull("färre än 20 prov", sparse.features(1600))
+        assertNull("fewer than 20 samples", sparse.features(1600))
 
         val gap = MotionWindow()
         recording(emptySet()).filter { it.t !in 1000..1220 }.forEach(gap::add)
-        assertNull("lucka över 200 ms", gap.features(1600))
+        assertNull("gap above 200 ms", gap.features(1600))
     }
 
     @Test
-    fun `slutmarkering utan kandidat har intervall noll`() {
+    fun `end mark without a candidate has interval zero`() {
         val window = MotionWindow()
         recording(emptySet()).forEach(window::add)
         assertArrayEquals(doubleArrayOf(0.0, 0.0, 0.0, 0.0), window.features(1600), 1e-9)
     }
 
     @Test
-    fun `25 Hz racker for ett komplett fonster`() {
+    fun `25 Hz is enough for a complete window`() {
         val window = MotionWindow()
         recording(setOf(1200, 1400), step = 40).forEach(window::add)
         assertNotNull(window.features(Gesture.DoubleShake(1200, 1400)))
@@ -220,7 +220,7 @@ class TiltDetectorTest {
     }
 
     @Test
-    fun `ny lutning efter stabilt grepp raknas en gang`() {
+    fun `new tilt after steady grip counts once`() {
         assertEquals(0, hold(1100, 0.0))
         assertEquals(0, hold(380, 30.0))
         assertEquals(1, hold(200, 30.0))
@@ -228,49 +228,49 @@ class TiltDetectorTest {
     }
 
     @Test
-    fun `mindre an 25 grader racker inte`() {
+    fun `less than 25 degrees is not enough`() {
         hold(1100, 0.0)
         assertEquals(0, hold(3000, 23.0))
     }
 
     @Test
-    fun `kraver en sekunds stabilt grepp fore`() {
+    fun `requires one second of steady grip first`() {
         hold(800, 0.0)
         assertEquals(0, hold(900, 40.0))
     }
 
     @Test
-    fun `referensen nollstalls efter godkand rorelse`() {
+    fun `the reference resets after an accepted movement`() {
         hold(1100, 0.0)
         assertEquals(1, hold(600, 40.0))
-        // Tillbaka direkt, utan ny sekund av stabilt grepp.
+        // Straight back, without another second of steady grip.
         assertEquals(0, hold(600, 0.0))
         hold(800, 0.0)
         assertEquals(1, hold(600, 40.0))
     }
 
     @Test
-    fun `steg skakning och skarm nedat ignoreras`() {
+    fun `steps shaking and face down are ignored`() {
         var hits = 0
-        // Gång: 2 Hz med 3 m/s² och en långsamt vandrande lutning på upp till 40 grader.
+        // Walking: 2 Hz with 3 m/s² and a slowly drifting tilt of up to 40 degrees.
         repeat(600) {
             t += 20
             val bounce = STILL + 3.0 * sin(2 * PI * 2 * t / 1000.0)
             val angle = 40 * sin(2 * PI * 0.2 * t / 1000.0) * PI / 180
             if (detector.sample(MotionSample(t, 0.0, bounce * sin(angle), bounce * cos(angle)), Proximity.FREE)) hits++
         }
-        assertEquals("gång", 0, hits)
+        assertEquals("walking", 0, hits)
 
         hold(1100, 0.0)
         hold(40, 0.0, extra = 14.0)
-        assertEquals("skakning före", 0, hold(600, 40.0))
+        assertEquals("shaking before", 0, hold(600, 40.0))
 
         hold(1100, 0.0)
-        assertEquals("skärm nedåt", 0, hold(2000, 180.0))
+        assertEquals("face down", 0, hold(2000, 180.0))
     }
 
     @Test
-    fun `tackt eller okand narhetssensor stoppar`() {
+    fun `covered or unknown proximity sensor stops`() {
         hold(1100, 0.0)
         assertEquals(0, hold(600, 40.0, Proximity.COVERED))
         hold(1100, 0.0, Proximity.UNKNOWN)

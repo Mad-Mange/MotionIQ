@@ -5,28 +5,28 @@ import kotlin.math.max
 import kotlin.math.sqrt
 
 enum class TrainerHint {
-    /** Rörelse syntes men nådde inte tröskeln. */
+    /** Movement was seen but did not reach the threshold. */
     TOO_WEAK,
 
-    /** Bara en topp, eller två med fel mellanrum. */
+    /** Only one peak, or two with the wrong spacing. */
     NOT_TWO_PEAKS,
 
-    /** Mindre än en sekund sammanhängande data. */
+    /** Less than a second of continuous data. */
     INCOMPLETE,
 
-    /** Ingen dubbelskakning hittades inom tiden. Räknas som en miss. */
+    /** No double shake was found in time. Counts as a miss. */
     MISSED,
 }
 
 /**
- * Kör samma detektor och samma fönster som i drift på ett inspelningspass.
- * Håller bara en kort ringbuffert i minnet.
+ * Runs the same detector and the same window as live use on a recording session.
+ * Keeps only a short ring buffer in memory.
  */
 class ShakeRecorder(sensitivity: Sensitivity) {
     sealed interface Event {
         data object None : Event
 
-        /** [vector] är null om fönstret var ofullständigt. */
+        /** [vector] is null if the window was incomplete. */
         class Shake(val vector: DoubleArray?) : Event
         data class Rejected(val hint: TrainerHint) : Event
     }
@@ -37,7 +37,7 @@ class ShakeRecorder(sensitivity: Sensitivity) {
     private var last: Long? = null
     private var lastShake = Long.MIN_VALUE / 2
 
-    // Ett rörelseutbrott: från första tydliga rörelsen tills det varit lugnt en stund.
+    // A burst of movement: from the first clear movement until it has been calm for a while.
     private var burstStart: Long? = null
     private var burstPeak = 0.0
     private var lastMotion = 0L
@@ -55,13 +55,13 @@ class ShakeRecorder(sensitivity: Sensitivity) {
         return burst(s)
     }
 
-    /** Vektor för en slutmarkering utan kandidat. */
+    /** Vector for an end mark without a candidate. */
     fun mark(): DoubleArray? = last?.let { window.features(it) }
 
     private fun burst(s: MotionSample): Event {
         val a = abs(sqrt(s.x * s.x + s.y * s.y + s.z * s.z) - GRAVITY)
         if (a > MOTION_LEVEL) {
-            // Efterskakningar av en godkänd gest är inte ett nytt försök.
+            // Aftershakes of an accepted gesture are not a new attempt.
             if (s.t - lastShake < GestureDetector.LOCKOUT_MS) return Event.None
             if (burstStart == null) {
                 burstStart = s.t
@@ -89,7 +89,7 @@ class ShakeRecorder(sensitivity: Sensitivity) {
 
 enum class EverydayMove { WALK, PICK_UP, SIT_DOWN, PUT_DOWN, POCKET }
 
-/** Faktiska antal från det guidade provet. Fem prov är en start, inget tillförlitligt kvalitetsmått. */
+/** Actual counts from the guided test. Five trials are a start, not a reliable quality measure. */
 data class Evaluation(
     val baselineHits: Int = 0,
     val modelHits: Int = 0,
@@ -108,7 +108,7 @@ data class TrainerState(
     val done: Int = 0,
     val recording: Boolean = false,
     val hint: TrainerHint? = null,
-    /** Antal vardagsrörelser som även grunddetektorn reagerade på. */
+    /** Number of everyday movements that the basic detector also reacted to. */
     val hardExamples: Int = 0,
     val evaluation: Evaluation = Evaluation(),
 ) {
@@ -118,7 +118,7 @@ data class TrainerState(
             phase == TrainerPhase.TEST_SHAKES || phase == TrainerPhase.TEST_EVERYDAY
 }
 
-/** Kalibrering och guidat prov. Tänder aldrig lampan och sparar aldrig rådata. */
+/** Calibration and guided test. Never turns on the light and never saves raw data. */
 class Trainer(private val sensitivity: Sensitivity, private val sampleRateHz: Int) {
     var state = TrainerState()
         private set
@@ -152,7 +152,7 @@ class Trainer(private val sensitivity: Sensitivity, private val sampleRateHz: In
         state = TrainerState()
     }
 
-    /** Startar en inspelning i de steg där varje exempel markeras för sig. */
+    /** Starts a recording in the steps where each example is marked separately. */
     fun beginRecording() {
         if (!state.usesSensors || state.phase == TrainerPhase.SHAKES) return
         recordingSince = null
@@ -161,7 +161,7 @@ class Trainer(private val sensitivity: Sensitivity, private val sampleRateHz: In
         state = state.copy(recording = true, hint = null)
     }
 
-    /** Slutmarkering från användaren. */
+    /** End mark from the user. */
     fun endRecording() {
         if (!state.recording) return
         when (state.phase) {

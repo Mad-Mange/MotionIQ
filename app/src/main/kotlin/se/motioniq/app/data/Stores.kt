@@ -33,7 +33,7 @@ class SettingsStore(private val store: DataStore<Preferences>) {
     suspend fun update(change: (AppSettings) -> AppSettings) {
         store.edit { prefs ->
             val next = change(read(prefs))
-            require(TimeoutInput.isValid(next.timeoutSeconds)) { "Ogiltig tid sparas aldrig" }
+            require(TimeoutInput.isValid(next.timeoutSeconds)) { "An invalid time is never saved" }
             write(prefs, next)
         }
     }
@@ -98,7 +98,7 @@ class SettingsStore(private val store: DataStore<Preferences>) {
     }
 }
 
-/** Lagrar bara vektorer, version, sensortyp och inställningar. Aldrig råa sensorvärden. */
+/** Stores only vectors, version, sensor type and settings. Never raw sensor values. */
 class ProfileStore(private val store: DataStore<Preferences>) {
     val book: Flow<ProfileBook> = store.safeData().map(::read)
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Profil och historik stannar på telefonen. Gäller både molnkopia och enhetsöverföring. -->
+<!-- Profile and history stay on the phone. Applies to both cloud backup and device transfer. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" />

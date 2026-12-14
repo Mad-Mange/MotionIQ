@@ -5,9 +5,9 @@ import kotlin.math.acos
 import kotlin.math.sqrt
 
 /**
- * Avsiktlig användning för Smart Timeout: en ny lutning på minst 25 grader som hålls stabil i 400 ms,
- * efter minst 1 s stabilt grepp. Gång faller bort eftersom varje steg bryter det stabila greppet,
- * och kraftigare rörelser nollställer allt.
+ * Deliberate use for Smart Timeout: a new tilt of at least 25 degrees held steady for 400 ms,
+ * after at least 1 s of steady grip. Walking drops out because every step breaks the steady grip,
+ * and stronger movements reset everything.
  */
 class TiltDetector {
     private class Vec(val x: Double, val y: Double, val z: Double)
@@ -54,7 +54,7 @@ class TiltDetector {
         val steadyFor = s.t - anchorSince
         val ref = reference
         if (ref != null && steadyFor >= HOLD_MS && degrees(ref, v) >= TILT_DEGREES) {
-            // Ny referens krävs efter varje godkänd rörelse, alltså 1 s stabilt grepp igen.
+            // A new reference is needed after every accepted movement, that is another 1 s of steady grip.
             reference = null
             anchor = v
             anchorSince = s.t
@@ -81,8 +81,8 @@ class TiltDetector {
 }
 
 /**
- * Flip to Off får bara släcka om telefonen varit utanför läget med skärmen nedåt sedan tändningen.
- * Skakbrus medan telefonen ligger på skärmen räknas inte som att den lyfts.
+ * Flip to Off may only turn off if the phone has been out of the face-down position since turning on.
+ * Shake noise while the phone lies on its screen does not count as lifting it.
  */
 class FlipGuard {
     var armed = false

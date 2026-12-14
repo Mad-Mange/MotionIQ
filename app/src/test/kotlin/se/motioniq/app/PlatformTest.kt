@@ -32,14 +32,14 @@ import se.motioniq.core.MotionSample
 import se.motioniq.core.TorchSignal
 import java.time.Duration
 
-@Suppress("DEPRECATION") // Robolectrics sensorbyggare saknar ännu ersättare här.
+@Suppress("DEPRECATION") // Robolectric's sensor builder has no replacement here yet.
 @RunWith(AndroidJUnit4::class)
 @Config(application = Application::class)
 class PlatformTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     @Test
-    fun `manifestet saknar natverk mikrofon och autostart`() {
+    fun `the manifest has no network microphone or autostart`() {
         val info = context.packageManager.getPackageInfo(
             context.packageName,
             PackageManager.GET_PERMISSIONS or PackageManager.GET_SERVICES or PackageManager.GET_RECEIVERS,
@@ -59,7 +59,7 @@ class PlatformTest {
     }
 
     @Test
-    fun `all hardvara ar valfri`() {
+    fun `all hardware is optional`() {
         val features = context.packageManager
             .getPackageInfo(context.packageName, PackageManager.GET_CONFIGURATIONS).reqFeatures.orEmpty()
         assertTrue(features.isNotEmpty())
@@ -67,7 +67,7 @@ class PlatformTest {
     }
 
     @Test
-    fun `vaknalaset slapps och har tidsgrans`() {
+    fun `the wake lock is released and has a time limit`() {
         val guard = AndroidAwakeGuard(context)
         guard.release()
         guard.hold(10_000)
@@ -77,10 +77,10 @@ class PlatformTest {
         assertFalse(guard.isHeld)
         guard.hold(1_000)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1_500))
-        assertFalse("systemet släpper vid taket", guard.isHeld)
+        assertFalse("the system releases at the cap", guard.isHeld)
     }
 
-    // --- Ficklampa ---
+    // --- Flashlight ---
 
     private fun camera(id: String, facing: Int, flash: Boolean) {
         val info = ShadowCameraCharacteristics.newCameraCharacteristics()
@@ -94,7 +94,7 @@ class PlatformTest {
         shadowOf(context.packageManager).setSystemFeature(PackageManager.FEATURE_CAMERA_FLASH, present)
 
     @Test
-    fun `valjer bakre kamera med blixt`() {
+    fun `chooses the rear camera with a flash`() {
         flashFeature(true)
         camera("0", CameraCharacteristics.LENS_FACING_FRONT, true)
         camera("1", CameraCharacteristics.LENS_FACING_BACK, false)
@@ -104,7 +104,7 @@ class PlatformTest {
         val signals = mutableListOf<TorchSignal>()
         torch.start { signals += it }
         torch.set(true, 1)
-        // Kommandot körs på en egen tråd och svaret kommer tillbaka på huvudtråden.
+        // The command runs on its own thread and the answer comes back on the main thread.
         val deadline = System.currentTimeMillis() + 5_000
         while (TorchSignal.Mode(true) !in signals && System.currentTimeMillis() < deadline) {
             Thread.sleep(10)
@@ -115,18 +115,18 @@ class PlatformTest {
     }
 
     @Test
-    fun `utan blixt rapporteras ingen ficklampa`() {
+    fun `without a flash no flashlight is reported`() {
         flashFeature(false)
         camera("0", CameraCharacteristics.LENS_FACING_BACK, false)
         assertFalse(AndroidTorch(context).present)
     }
 
-    // --- Sensorer ---
+    // --- Sensors ---
 
     private fun sensors() = shadowOf(context.getSystemService(SensorManager::class.java))
 
     @Test
-    fun `utan sensorer fungerar appen manuellt`() {
+    fun `without sensors the app works manually`() {
         val motion = AndroidMotion(context)
         assertFalse(motion.hasAccelerometer)
         assertFalse(motion.hasWakeUpAccelerometer)
@@ -135,7 +135,7 @@ class PlatformTest {
     }
 
     @Test
-    fun `prover far sensorns tid och lyssnarna slapps vid stopp`() {
+    fun `samples use the sensor time and listeners are released on stop`() {
         val accelerometer = ShadowSensor.newInstance(Sensor.TYPE_ACCELEROMETER)
         val proximity = ShadowSensor.newInstance(Sensor.TYPE_PROXIMITY)
         shadowOf(proximity).setMaximumRange(5f)

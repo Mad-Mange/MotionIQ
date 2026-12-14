@@ -25,8 +25,8 @@ import se.motioniq.core.ControllerState
 import se.motioniq.core.EndReason
 
 /**
- * Valbar övervakning i bakgrunden. Startas bara från den synliga appen, aldrig efter omstart
- * och aldrig av systemet på egen hand (START_NOT_STICKY).
+ * Optional monitoring in the background. Only started from the visible app, never after a reboot
+ * and never by the system on its own (START_NOT_STICKY).
  */
 class MonitorService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -78,12 +78,12 @@ class MonitorService : Service() {
     }
 
     private fun refused(e: Exception) {
-        Log.w("MotionIQ", "Systemet tillät inte bakgrundsläget", e)
+        Log.w("MotionIQ", "The system refused background mode", e)
         container.controller.reportBackgroundRefused()
         stopSelf()
     }
 
-    /** Användaren sa stopp. Bakgrundsläget stängs av så att det inte startar igen i smyg. */
+    /** The user said stop. Background mode is switched off so that it does not quietly start again. */
     private fun stopMonitoring() {
         container.updateSettings { it.copy(background = false) }
         container.controller.stopMonitoring()
@@ -150,7 +150,7 @@ class MonitorService : Service() {
         const val ACTION_LIGHT_OFF = "se.motioniq.LIGHT_OFF"
         const val ACTION_STOP = "se.motioniq.STOP"
 
-        /** Får bara anropas medan appen syns. */
+        /** May only be called while the app is visible. */
         fun start(context: Context) {
             context.startService(Intent(context, MonitorService::class.java))
         }

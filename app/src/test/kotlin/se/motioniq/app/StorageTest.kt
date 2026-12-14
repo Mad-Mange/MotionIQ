@@ -50,7 +50,7 @@ class StorageTest {
     @get:Rule
     val folder = TemporaryFolder()
 
-    /** Öppnar samma fil på nytt, som efter en omstart av appen. */
+    /** Opens the same file again, as after a restart of the app. */
     private fun <T> withStore(
         file: File,
         block: suspend (androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences>) -> T,
@@ -71,7 +71,7 @@ class StorageTest {
     private fun file(name: String) = File(folder.root, "$name.preferences_pb")
 
     @Test
-    fun `standardvarden fore forsta start`() {
+    fun `defaults before the first start`() {
         val settings = withStore(file("s")) { SettingsStore(it).settings.first() }
         assertEquals(AppSettings(), settings)
         assertEquals(30, settings.timeoutSeconds)
@@ -82,7 +82,7 @@ class StorageTest {
     }
 
     @Test
-    fun `alla installningar overlever omstart`() {
+    fun `all settings survive a restart`() {
         val changed = AppSettings(
             introSeen = true,
             mode = LightMode.CANDLE,
@@ -101,13 +101,13 @@ class StorageTest {
     }
 
     @Test
-    fun `acceptans 04 ogiltig tid sparas aldrig`() {
+    fun `acceptance 04 invalid time is never saved`() {
         withStore(file("s")) { store -> SettingsStore(store).update { it.copy(timeoutSeconds = 37) } }
         for (bad in listOf(0, 4, 3601)) {
             withStore(file("s")) { store ->
                 try {
                     SettingsStore(store).update { it.copy(timeoutSeconds = bad) }
-                    fail("$bad borde nekas")
+                    fail("$bad should be rejected")
                 } catch (_: IllegalArgumentException) {
                 }
             }
@@ -116,13 +116,13 @@ class StorageTest {
     }
 
     @Test
-    fun `trasig fil ger standardvarden`() {
+    fun `a broken file gives defaults`() {
         file("s").writeBytes(byteArrayOf(9, 9, 9, 9, 9, 9, 9))
         assertEquals(AppSettings(), withStore(file("s")) { SettingsStore(it).settings.first() })
     }
 
     @Test
-    fun `profilen overlever omstart och kan raderas helt`() {
+    fun `the profile survives a restart and can be fully deleted`() {
         val profile = ShakeProfile(
             List(5) { doubleArrayOf(.8, .5, .5, .3) },
             List(5) { doubleArrayOf(.2, .2, .1, .1) },
@@ -144,7 +144,7 @@ class StorageTest {
         assertEquals(ProfileBook(), withStore(file("p")) { ProfileStore(it).book.first() })
     }
 
-    // --- Databas ---
+    // --- Database ---
 
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
@@ -165,13 +165,13 @@ class StorageTest {
         SessionStart(id, utc, "Europe/Stockholm", LightMode.FLASHLIGHT, StartSource.SHAKE, 30)
 
     @Test
-    fun `en session sparas och avslutas exakt en gang`() = withDb { repo ->
+    fun `a session is saved and ended exactly once`() = withDb { repo ->
         repo.started(start("a"))
         repo.extended("a", 1, 0)
         repo.ended("a", 12_345, EndReason.TIMEOUT, 1, 2)
         repo.ended("a", 99_999, EndReason.BUTTON, 0, 0)
         repo.started(start("a"))
-        repo.started(start("slut"))
+        repo.started(start("ended"))
         val row = repo.await { it.size == 2 }.first { it.id == "a" }
         assertEquals(12_345L, row.durationMs)
         assertEquals(EndReason.TIMEOUT, row.endReason)
@@ -180,20 +180,20 @@ class StorageTest {
     }
 
     @Test
-    fun `acceptans 11 oavslutad rad blir avbruten med okand langd efter processdod`() {
+    fun `acceptance 11 open row is interrupted with unknown length after process death`() {
         withDb { repo ->
-            repo.started(start("klar"))
-            repo.ended("klar", 5_000, EndReason.BUTTON, 0, 0)
-            repo.started(start("dog"))
+            repo.started(start("done"))
+            repo.ended("done", 5_000, EndReason.BUTTON, 0, 0)
+            repo.started(start("died"))
             repo.await { it.size == 2 }
         }
         withDb { repo ->
-            repo.started(start("ny"))
+            repo.started(start("new"))
             val rows = repo.await { it.size == 3 }.associateBy { it.id }
-            assertEquals(EndReason.INTERRUPTED, rows["dog"]!!.endReason)
-            assertNull(rows["dog"]!!.durationMs)
-            assertEquals(EndReason.BUTTON, rows["klar"]!!.endReason)
-            assertNull("den nya processens session är fortfarande öppen", rows["ny"]!!.endReason)
+            assertEquals(EndReason.INTERRUPTED, rows["died"]!!.endReason)
+            assertNull(rows["died"]!!.durationMs)
+            assertEquals(EndReason.BUTTON, rows["done"]!!.endReason)
+            assertNull("the new process's session is still open", rows["new"]!!.endReason)
             val stats = StatsCalculator.compute(rows.values.toList(), LocalDate.of(1970, 1, 1), StatsPeriod.TODAY)
             assertEquals(3, stats.totals.count)
             assertEquals(5_000L, stats.totals.meanMs)
@@ -201,7 +201,7 @@ class StorageTest {
     }
 
     @Test
-    fun `acceptans 09 radering overlever omstart`() {
+    fun `acceptance 09 deletion survives a restart`() {
         withDb { repo ->
             repo.started(start("a"))
             repo.ended("a", 10_000, EndReason.BUTTON, 0, 0)

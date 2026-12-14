@@ -5,8 +5,8 @@ import kotlin.math.max
 import kotlin.math.sqrt
 
 /**
- * Ringbuffert i minnet med de senaste proverna. Råa prover lämnar aldrig den här klassen,
- * bara den färdiga vektorn. Samma kod används vid kalibrering och drift.
+ * Ring buffer in memory with the latest samples. Raw samples never leave this class,
+ * only the finished vector does. The same code is used for calibration and live use.
  */
 class MotionWindow(private val keepMs: Long = 2_500L) {
     private val samples = ArrayDeque<MotionSample>()
@@ -20,21 +20,21 @@ class MotionWindow(private val keepMs: Long = 2_500L) {
 
     fun clear() = samples.clear()
 
-    /** Sant när bufferten täcker ett helt fönster fram till [now]. */
+    /** True when the buffer covers a whole window up to [now]. */
     fun warm(now: Long): Boolean = complete(now) != null
 
-    /** Vektor för en kandidat. Null om fönstret är ofullständigt. */
+    /** Vector for a candidate. Null if the window is incomplete. */
     fun features(shake: Gesture.DoubleShake): DoubleArray? =
         complete(shake.secondPeak)?.let { ShakeFeatures.of(it, shake.secondPeak - shake.firstPeak) }
 
-    /** Vektor för en slutmarkering utan kandidat. Intervallet mellan toppar är då noll. */
+    /** Vector for an end mark without a candidate. The interval between peaks is then zero. */
     fun features(end: Long): DoubleArray? = complete(end)?.let { ShakeFeatures.of(it, 0) }
 
     private fun complete(end: Long): List<MotionSample>? {
         val from = end - ShakeFeatures.WINDOW_MS
         val inside = samples.filter { it.t in from..end }
         if (inside.size < ShakeFeatures.MIN_SAMPLES) return null
-        // Även kanterna räknas. Annars skulle ett halvt fönster kunna se komplett ut.
+        // The edges count too. Otherwise half a window could look complete.
         if (inside.first().t - from > ShakeFeatures.MAX_GAP_MS) return null
         if (end - inside.last().t > ShakeFeatures.MAX_GAP_MS) return null
         for (i in 1 until inside.size) {
@@ -50,7 +50,7 @@ object ShakeFeatures {
     const val MIN_SAMPLES = 20
     const val MAX_GAP_MS = 200L
 
-    /** Ordning: max(a)/30, RMS(a)/12, topparnas intervall/650, andel prover med a över 8. */
+    /** Order: max(a)/30, RMS(a)/12, interval between peaks/650, share of samples with a above 8. */
     fun of(window: List<MotionSample>, peakIntervalMs: Long): DoubleArray {
         require(window.isNotEmpty())
         var peak = 0.0

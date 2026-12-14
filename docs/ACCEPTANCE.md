@@ -1,24 +1,24 @@
-# Testprotokoll
+# Test protocol
 
-Markera varje rad med godkänd, fel eller ej körd. Anteckna telefonmodell, Android-version, appversion, väckande sensor, batterisparläge, uppmätt resultat och avvikelse. Alla rader är initialt ej körda.
+Mark each row as passed, failed or not run. Note the phone model, Android version, app version, wake-up sensor, battery saver, measured result and deviation. All rows start as not run.
 
-| ID | Prov | Förväntat |
+| ID | Test | Expected |
 |---|---|---|
-| 01 | En topp, två toppar med 129, 130, 650, 651 ms mellanrum med kontinuerlig provtagning | Endast 130 och 650 ger gest. Ny gest inom 1200 ms ignoreras |
-| 02 | Täck sensorn och skaka, prova sedan i mörkt rum utan täckning | Första försöket blockeras. Andra kan tända |
-| 03 | Tänd, vänd ned 600 ms, lyft, vänd ned 900 ms | Bara sista rörelsen släcker, även med täckt närhetssensor |
-| 04 | Spara 0, 5, 37, 3600 och 3601 s, starta om | Endast 5–3600 godtas, senaste giltiga val kvar |
-| 05 | 30 s med Smart Timeout, luta vid 25 s, upprepa vid 40, 55, 70 och 85 s | Deadline 45, 60, 75, 90, 90 s. Ingen återstart vid 90 |
-| 06 | Starta om ljus före gammal deadline och rotera skärmen | Inget gammalt jobb släcker den nya sessionen |
-| 07 | Neka kamera, starta Stearinljus, välj stilla, lås | Ingen LED. Skärminställningar återställs. Sessionen stängs |
-| 08 | Öppna kamera, släck via systempanel, simulera dubbla callbacks och fel | Ingen krasch, inga dubbelräkningar eller falsk status |
-| 09 | Två sessioner på 10 och 30 s, en över midnatt | Totalt 40 s, medel 20 s, korrekta dygn. Radering överlever omstart |
-| 10 | Kalibrera, utvärdera med nya exempel, ångra och radera | Profilen styr endast tändning. Ingen rådata eller nätverkstrafik |
-| 11 | Stoppa tjänsten via notis när ljuset är på, testa även processdöd | Resurser släpps vid stopp. Ingen dubbelräkning efter omstart |
-| 12 | Lås telefonen i 15 min, prova gest och mät 30 s timeout med extern klocka | Redovisa träffar och faktisk släcktid. Mål ±1 s. Visa begränsning om det misslyckas |
-| 13 | Upprepa 12 med batterisparläge, utan väckande sensor och efter omstart | Ingen dold autostart eller falskt löfte om stöd |
-| 14 | Gå med telefonen i fickan 30 min, gör sedan 30 dubbelgester i handen | Föreslaget mål 0 oavsiktliga och minst 27 av 30 avsiktliga |
-| 15 | Jämför två lika långa nattpass med samma telefon och inställningar, övervakning av respektive på | Redovisa skillnad i procentenheter per timme och eventuell osäkerhet |
-| 16 | Nekad notis, saknad flash, saknad accelerometer, stor text och TalkBack | Fungerande reservläge och åtkomlig stoppknapp |
+| 01 | One peak, two peaks 129, 130, 650 and 651 ms apart with continuous sampling | Only 130 and 650 give a gesture. A new gesture within 1200 ms is ignored |
+| 02 | Cover the sensor and shake, then try in a dark room without covering it | The first attempt is blocked. The second can turn on the light |
+| 03 | Turn on, turn face down for 600 ms, lift, turn face down for 900 ms | Only the last movement turns off, even with the proximity sensor covered |
+| 04 | Save 0, 5, 37, 3600 and 3601 s, restart | Only 5–3600 are accepted, the latest valid choice remains |
+| 05 | 30 s with Smart Timeout, tilt at 25 s, repeat at 40, 55, 70 and 85 s | Deadline 45, 60, 75, 90, 90 s. No restart at 90 |
+| 06 | Restart the light before the old deadline and rotate the screen | No old job turns off the new session |
+| 07 | Deny the camera, start Candle, choose still, lock | No LED. Screen settings are restored. The session is closed |
+| 08 | Open the camera, turn off from the system panel, simulate duplicate callbacks and errors | No crash, no double counting or false status |
+| 09 | Two sessions of 10 and 30 s, one across midnight | Total 40 s, average 20 s, correct days. Deletion survives a restart |
+| 10 | Calibrate, evaluate with new examples, undo and delete | The profile only controls turning on. No raw data or network traffic |
+| 11 | Stop the service from the notification while the light is on, also test process death | Resources are released on stop. No double counting after a restart |
+| 12 | Lock the phone for 15 min, try the gesture and measure the 30 s timeout with an external clock | Report hits and actual turn-off time. Target ±1 s. Show the limitation if it fails |
+| 13 | Repeat 12 with battery saver, without a wake-up sensor and after a reboot | No hidden autostart or false promise of support |
+| 14 | Walk with the phone in your pocket for 30 min, then make 30 double shakes in your hand | Suggested target: 0 accidental and at least 27 of 30 intentional |
+| 15 | Compare two equally long nights with the same phone and settings, monitoring off and on respectively | Report the difference in percentage points per hour and any uncertainty |
+| 16 | Denied notification, missing flash, missing accelerometer, large text and TalkBack | Working fallback and a reachable stop button |
 
-Automatisera gränsvärden, klocka, databas, sensoruppspelning och UI med testdubblar. Kontrollera 02, 03, 07, 08 och 11–15 även på fysisk telefon. En emulator räcker inte för slutsatser om batteri eller låst skärm.
+Automate limits, clock, database, sensor playback and UI with test doubles. Also check 02, 03, 07, 08 and 11–15 on a physical phone. An emulator is not enough to draw conclusions about the battery or a locked screen.

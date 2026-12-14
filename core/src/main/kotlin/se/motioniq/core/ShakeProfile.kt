@@ -1,6 +1,6 @@
 package se.motioniq.core
 
-/** Enbart vektorer och de förutsättningar de spelades in under. Aldrig rådata. */
+/** Only vectors and the conditions they were recorded under. Never raw data. */
 class ShakeProfile(
     val positive: List<DoubleArray>,
     val negative: List<DoubleArray>,
@@ -36,7 +36,7 @@ class ShakeProfile(
         const val VERSION = 1
         const val MAX_NEGATIVE = 40
 
-        /** Samma värde som Sensor.TYPE_ACCELEROMETER. */
+        /** Same value as Sensor.TYPE_ACCELEROMETER. */
         const val SENSOR_ACCELEROMETER = 1
     }
 }
@@ -44,35 +44,35 @@ class ShakeProfile(
 data class ShadowCount(val baseline: Int = 0, val model: Int = 0)
 
 /**
- * Aktiv profil, kandidat och föregående. Kandidaten styr ingenting förrän användaren aktiverar den,
- * men jämförs i skuggläge mot grundregeln.
+ * Active profile, candidate and previous one. The candidate controls nothing until the user activates
+ * it, but is compared with the basic rule in shadow mode.
  */
 data class ProfileBook(
     val active: ShakeProfile? = null,
     val candidate: ShakeProfile? = null,
     val previous: ShakeProfile? = null,
-    /** Falskt betyder standardläge även om en profil finns sparad. */
+    /** False means standard mode even if a profile is saved. */
     val personal: Boolean = false,
     val shadow: ShadowCount = ShadowCount(),
 ) {
     val isEmpty: Boolean get() = active == null && candidate == null && previous == null
     val canUndo: Boolean get() = previous != null
 
-    /** Profilen som styr tändningen, om personligt läge är valt och inställningarna stämmer. */
+    /** The profile that controls turning on, if personal mode is chosen and the settings match. */
     fun governing(settings: AppSettings): ShakeProfile? =
         active?.takeIf { personal && it.fits(settings) }
 
-    /** Profilen som bara jämförs. */
+    /** The profile that is only compared. */
     fun shadowed(settings: AppSettings): ShakeProfile? =
         (candidate ?: active?.takeIf { !personal })?.takeIf { it.fits(settings) }
 
-    /** Profilen som ett uttryckligen märkt fel skulle läggas till i. */
+    /** The profile that an explicitly marked mistake would be added to. */
     fun correctable(settings: AppSettings): ShakeProfile? =
         (candidate ?: active)?.takeIf { it.fits(settings) }
 
     fun calibrated(profile: ShakeProfile) = copy(candidate = profile, shadow = ShadowCount())
 
-    /** Användaren har uttryckligen sagt att gesten var fel. Den aktiva profilen rörs inte. */
+    /** The user has explicitly said the gesture was wrong. The active profile is left alone. */
     fun rejected(v: DoubleArray): ProfileBook {
         val base = candidate ?: active ?: return this
         return copy(candidate = base.withNegative(v), shadow = ShadowCount())
@@ -102,7 +102,7 @@ data class ProfileBook(
         copy(shadow = ShadowCount(shadow.baseline + 1, shadow.model + if (modelAccepted) 1 else 0))
 }
 
-/** Textformat för lokal lagring. Trasig text ger null i stället för en krasch. */
+/** Text format for local storage. Broken text gives null instead of a crash. */
 object ProfileCodec {
     fun encode(p: ShakeProfile): String = listOf(
         p.version.toString(),

@@ -36,10 +36,10 @@ class AndroidHaptics(context: Context) : Haptics {
     }
 }
 
-/** PARTIAL_WAKE_LOCK endast medan den egna ficklampan lyser. Systemet släpper låset vid taket. */
+/** PARTIAL_WAKE_LOCK only while our own flashlight is on. The system releases the lock at the cap. */
 class AndroidAwakeGuard(context: Context) : AwakeGuard {
     private val lock = context.getSystemService(PowerManager::class.java)
-        .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MotionIQ:ficklampa")
+        .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MotionIQ:flashlight")
         .apply { setReferenceCounted(false) }
 
     val isHeld: Boolean get() = lock.isHeld

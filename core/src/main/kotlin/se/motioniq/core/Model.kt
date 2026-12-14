@@ -15,23 +15,23 @@ enum class EndReason {
     SCREEN_OFF,
     SERVICE_STOPPED,
     CALIBRATION,
-    /** Systemet eller en annan app släckte lampan. */
+    /** The system or another app turned off the light. */
     EXTERNAL,
     CAMERA_UNAVAILABLE,
-    /** Processen dog. Längden är okänd. */
+    /** The process died. The length is unknown. */
     INTERRUPTED,
 }
 
-/** Tröskel i m/s² över gravitationen. */
+/** Threshold in m/s² above gravity. */
 enum class Sensitivity(val threshold: Double) { LOW(15.0), NORMAL(11.0), HIGH(8.0) }
 
-/** Accelerometerprov. [t] är monoton tid i millisekunder från sensorns egen tidsstämpel. */
+/** Accelerometer sample. [t] is monotonic time in milliseconds from the sensor's own timestamp. */
 data class MotionSample(val t: Long, val x: Double, val y: Double, val z: Double)
 
 enum class Proximity {
-    /** Telefonen saknar närhetssensor. Fickskyddet är då ur spel. */
+    /** The phone has no proximity sensor, so the pocket guard is out of action. */
     MISSING,
-    /** Sensorn finns men har inte rapporterat ännu. */
+    /** The sensor exists but has not reported yet. */
     UNKNOWN,
     FREE,
     COVERED;
@@ -41,7 +41,7 @@ enum class Proximity {
 }
 
 data class CandleSettings(
-    /** 0 = ljusare gult, 1 = djup glöd. */
+    /** 0 = lighter yellow, 1 = deep glow. */
     val warmth: Float = 0.6f,
     val brightness: Float = 0.5f,
     val flicker: Float = 0.5f,

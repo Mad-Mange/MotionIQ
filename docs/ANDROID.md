@@ -1,24 +1,24 @@
-# Android och hårdvara
+# Android and hardware
 
-## Ljus och tillstånd
+## Light and state
 
-Samla händelser i en serialiserad reducerare med Av, Tänder, På, Släcker och Fel. Separera övervakning från ljusstatus. Använd CameraManager, välj bakre kamera med FLASH_INFO_AVAILABLE och registrera TorchCallback. Öppna ingen bildström. Kontrollera aktuell status innan en begäran. Om systemlampan redan är tänd, visa extern ägare och ta inte över dess timer. Koppla callback till väntande kommando, ignorera dubletter och föråldrade timerjobb via sessions-ID. Android anger ingen säker ägaridentitet. Hantera därför externa ändringar konservativt. Avsluta sessionen om systemet släcker eller kameran blir otillgänglig. Räkna inga misslyckade starter. Vid utebliven bekräftelse, kontrollera status igen och visa ett begripligt fel. Vid misslyckad släckning visa varning och hänvisa till systemets ficklampsknapp.
+Collect events in a serialised reducer with Off, TurningOn, On, TurningOff and Failed. Separate monitoring from the light's status. Use CameraManager, choose the rear camera with FLASH_INFO_AVAILABLE and register a TorchCallback. Do not open a camera stream. Check the current status before a request. If the system light is already on, show an external owner and do not take over its timer. Tie the callback to the pending command, ignore duplicates and outdated timer jobs by session ID. Android gives no reliable owner identity, so handle external changes conservatively. End the session if the system turns off the light or the camera becomes unavailable. Do not count failed starts. If confirmation does not arrive, check the status again and show an understandable error. If turning off fails, show a warning and refer to the system's flashlight button.
 
-Använd elapsedRealtime för Session, SensorEvent.timestamp / 1 000 000 för gesttid. Schemalägg om vid ändrad deadline, verifiera tiden före alla beslut. En coroutine-timer kan försenas i vila. För en aktiv ficklampa med släckt skärm, utvärdera ett tidsbegränsat PARTIAL_WAKE_LOCK med WAKE_LOCK endast under den aktiva sessionen, med hårt tak och frigöring i alla avslut. Testa verklig släcktid. Håll aldrig processorn vaken kontinuerligt i väntan på en gest.
+Use elapsedRealtime for Session, SensorEvent.timestamp / 1,000,000 for gesture time. Reschedule when the deadline changes, verify the time before every decision. A coroutine timer can be delayed during sleep. For an active flashlight with the screen off, evaluate a time-limited PARTIAL_WAKE_LOCK with WAKE_LOCK only during the active session, with a hard cap and release in every exit path. Test the actual turn-off time. Never keep the processor awake continuously while waiting for a gesture.
 
-## Behörigheter och livscykel
+## Permissions and lifecycle
 
-- Deklarera flash och accelerometer som valfria features. Utan flash fungerar Stearinljus. Utan rörelsesensor fungerar manuell styrning. Begär CAMERA i synligt gränssnitt för ficklampan. Erbjud manuell väg till inställningar vid permanent nekande. VIBRATE bara om återkoppling används.
-- Börja med Activity-läge. Stoppa dess lyssnare när vyn inte används. Släck egen lampa när appen lämnas om bakgrundsstöd är av. Behåll session vid konfigurationsbyte.
-- Gör ett separat test av användarstartad övervakning. Kontrollera att den verkliga användningen uppfyller aktuella tjänstetyper och eventuell Google Play-policy. För en tillämplig kameratjänst krävs foregroundServiceType camera, FOREGROUND_SERVICE samt FOREGROUND_SERVICE_CAMERA på relevanta API-nivåer och beviljad CAMERA. Starta från synlig aktivitet och gå direkt till foreground med notis. Begär POST_NOTIFICATIONS där relevant och hantera nekande. Erbjud ”Släck” och ”Stoppa övervakning”. Stoppa frigör sensorer, egen lampa och timer. Ingen automatisk start efter boot. Använd inte en felaktig tjänstetyp för att kringgå begränsningar.
-- Kontrollera getDefaultSensor(TYPE_ACCELEROMETER,true) för väckande sensor. En aktiv tjänst garanterar inte att processorn vaknar. Om sådan sensor saknas visa ”Skakning med släckt skärm kan utebli”. Saknas laglig eller teknisk väg för bakgrundsläge, behåll förgrundsläge och dokumentera det. Testa efter verklig vila. Ignorera fördröjda händelser äldre än 1 s vid tändning.
-- Börja vid cirka 50 Hz och mät även 25 Hz. Använd närhetssensor för fickskydd. Blockera tändning när täckt eller när status ännu är okänd vid uppstart med sensor. Utan sensor visa begränsningen. Mörker i sig får inte blockera. Aktivera gyro endast under kalibrering eller experiment om nödvändigt.
-- Avregistrera sensorer och callback, avbryt jobb och frigör resurser vid stopp. Spara inte råa sensorströmmar. Uteslut personlig profil och historik från backup och enhetsöverföring. Inget INTERNET i den distribuerade appen.
+- Declare the flash and accelerometer as optional features. Without a flash, Candle works. Without a motion sensor, manual control works. Request CAMERA in the visible interface for the flashlight. Offer a manual route to settings if it is permanently denied. VIBRATE only if feedback is used.
+- Start with Activity mode. Stop its listeners when the view is not in use. Turn off the app's own light when the app is left and background support is off. Keep the session across configuration changes.
+- Make a separate test of user-started monitoring. Check that the actual use satisfies current service types and any Google Play policy. An applicable camera service requires foregroundServiceType camera, FOREGROUND_SERVICE and FOREGROUND_SERVICE_CAMERA on the relevant API levels, and CAMERA granted. Start from a visible activity and go straight to the foreground with a notification. Request POST_NOTIFICATIONS where relevant and handle denial. Offer “Turn off” and “Stop monitoring”. Stopping releases the sensors, the app's own light and the timer. No automatic start after boot. Do not use an incorrect service type to get around restrictions.
+- Check getDefaultSensor(TYPE_ACCELEROMETER,true) for a wake-up sensor. A running service does not guarantee that the processor wakes up. If there is no such sensor, show “Shakes may be missed while the screen is off”. If there is no legal or technical route to background mode, keep foreground mode and document it. Test after real sleep. Ignore delayed events older than 1 s when turning on.
+- Start at about 50 Hz and also measure 25 Hz. Use the proximity sensor for the pocket guard. Block turning on while covered, or while the status is still unknown at startup on a phone with the sensor. Without the sensor, show the limitation. Darkness alone must not block. Only enable the gyroscope during calibration or experiments, if necessary.
+- Unregister sensors and the callback, cancel jobs and release resources on stop. Do not save raw sensor streams. Exclude the personal profile and history from backup and device transfer. No INTERNET in the distributed app.
 
-## Primärkällor för agenten
+## Primary sources for the agent
 
-- [Sensorer och bakgrund](https://developer.android.com/develop/sensors-and-location/sensors/sensors_overview)
-- [Viloläge och väckande sensorer](https://source.android.com/docs/core/interaction/sensors/suspend-mode)
+- [Sensors and background](https://developer.android.com/develop/sensors-and-location/sensors/sensors_overview)
+- [Suspend mode and wake-up sensors](https://source.android.com/docs/core/interaction/sensors/suspend-mode)
 - [CameraManager](https://developer.android.com/reference/android/hardware/camera2/CameraManager)
-- [Tjänstetyper](https://developer.android.com/develop/background-work/services/fgs/service-types)
-- [Hålla processorn vaken](https://developer.android.com/develop/background-work/background-tasks/awake/wakelock)
+- [Service types](https://developer.android.com/develop/background-work/services/fgs/service-types)
+- [Keeping the processor awake](https://developer.android.com/develop/background-work/background-tasks/awake/wakelock)

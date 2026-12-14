@@ -12,14 +12,14 @@ import se.motioniq.core.TorchPort
 import se.motioniq.core.TorchSignal
 import java.util.concurrent.Executors
 
-/** Ficklampan via CameraManager. Ingen bildström öppnas någonsin. */
+/** The flashlight through CameraManager. No camera stream is ever opened. */
 class AndroidTorch(context: Context) : TorchPort {
     private val manager = context.getSystemService(CameraManager::class.java)
     private val hasFlashFeature =
         context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)
     private val main = Handler(Looper.getMainLooper())
 
-    // Kommandon körs i ordning på en egen tråd, eftersom anropet kan ta tiotals millisekunder.
+    // Commands run in order on a thread of their own, since the call can take tens of milliseconds.
     private val worker = Executors.newSingleThreadExecutor { Thread(it, "motioniq-torch") }
     private var listener: ((TorchSignal) -> Unit)? = null
     private var cachedId: String? = null
@@ -52,13 +52,13 @@ class AndroidTorch(context: Context) : TorchPort {
                     e.reason == CameraAccessException.MAX_CAMERAS_IN_USE
                 report(e, requestId, busy)
             } catch (e: RuntimeException) {
-                // Vissa tillverkare kastar odokumenterade fel. De får aldrig ta ned appen.
+                // Some manufacturers throw undocumented errors. They must never take down the app.
                 report(e, requestId, busy = false)
             }
         }
     }
 
-    /** En ny registrering får alltid aktuell status direkt från systemet. */
+    /** A new registration always gets the current status straight from the system. */
     override fun recheck() {
         if (listener == null) return
         manager.unregisterTorchCallback(callback)
@@ -71,7 +71,7 @@ class AndroidTorch(context: Context) : TorchPort {
     }
 
     private fun report(e: Exception, requestId: Long, busy: Boolean) {
-        Log.w(TAG, "Ficklampan svarade med fel", e)
+        Log.w(TAG, "The flashlight reported an error", e)
         main.post { listener?.invoke(TorchSignal.Failed(requestId, busy)) }
     }
 
@@ -85,7 +85,7 @@ class AndroidTorch(context: Context) : TorchPort {
                     info[CameraCharacteristics.FLASH_INFO_AVAILABLE] == true
             }.also { cachedId = it }
         } catch (e: CameraAccessException) {
-            Log.w(TAG, "Kameralistan kunde inte läsas", e)
+            Log.w(TAG, "Could not read the camera list", e)
             null
         }
     }

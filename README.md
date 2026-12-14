@@ -1,56 +1,56 @@
 # MotionIQ · Android
 
-Tänd lampan med mobilen i handen, utan att leta efter en knapp. Skaka två gånger för att tända och två gånger till för att släcka. Allt stannar i telefonen: ingen inloggning, reklam, nätverkstrafik eller mikrofon.
+Turn on the light with the phone in your hand, without looking for a button. Shake twice to turn it on and twice more to turn it off. Everything stays on the phone: no login, ads, network traffic or microphone.
 
-Version 0.1.0 är provad i emulator, **inte på fysisk telefon**. Se [HANDOVER.md](HANDOVER.md) för testresultat och vad som återstår.
+Version 0.1.0 has been tested in an emulator, **not on a physical phone**. See [HANDOVER.md](HANDOVER.md) for test results and what remains.
 
-## Installera
+## Install
 
-Kräver Android 8.0 (API 26) eller senare.
+Requires Android 8.0 (API 26) or later.
 
-1. Slå på USB-felsökning i telefonens utvecklaralternativ och anslut den.
-2. Bygg och installera från projektroten i PowerShell:
+1. Download `MotionIQ-0.1.0.apk` from [Releases](https://github.com/Mad-Mange/MotionIQ/releases) on your phone.
+2. Open the file. Android asks you to allow installs from your browser or file manager the first time.
+
+The app is in English, and in Swedish on phones set to Swedish. If you already have a debug build installed, uninstall it first, because it is signed with a different key. That deletes its statistics and profile.
+
+## Use
+
+| To | Do this |
+|---|---|
+| Turn the light on or off | Tap the round button. Camera permission is requested the first time the flashlight turns on |
+| Turn it on with a shake | Switch on **Shake control** on Home. Works while the app is open |
+| Turn it off quickly | Shake twice, or put the phone down with the screen facing down and keep it still for just under a second |
+| Change the time | 15 s, 30 s, 1 min or **Custom**, 5 s to 60 min. **+15 s** extends it |
+| Get more time automatically | **Settings → Smart Timeout**. Tilt the phone during the last 5 seconds. Up to three times the starting time |
+| Use it with the screen off | **Settings → Work with the screen off**. Shows a notification with **Turn off** and **Stop monitoring** |
+| Get a soft screen light | Choose **Candle**. Uses the screen, not the flash, and needs no permission |
+| Teach the app your shake | **Train**: five shakes, five everyday movements and a short test |
+
+The pocket guard only stops the light from turning on, never from turning off. Background mode never starts by itself after the phone reboots. Open the app once.
+
+## Develop
+
+| Location | Contents |
+|---|---|
+| `core/` | Pure Kotlin: gestures, the light's state machine, timer, statistics, calibration. No Android code |
+| `app/` | Compose interface, flash, sensors, foreground service, DataStore and Room |
+| `docs/` | Specification and test protocol |
+| `docs/original/` | The original starter code and smoke tests, unchanged |
+
+You need JDK 21 and the Android SDK. Open the folder in Android Studio, or build from PowerShell in the project root:
 
 ```powershell
-$env:JAVA_HOME = "$env:USERPROFILE\.jdks\jdk-21.0.12.1+1"   # eller en annan JDK 21
-.\gradlew.bat :app:assembleDebug
-& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r app\build\outputs\apk\debug\app-debug.apk
-```
-
-I Android Studio räcker det att öppna mappen och trycka Run. SDK-sökvägen ligger i `local.properties` (`sdk.dir=...`), som inte ska checkas in.
-
-## Använda
-
-| Vill du | Gör så här |
-|---|---|
-| Tända eller släcka | Tryck på den runda knappen. Kameratillstånd efterfrågas första gången ficklampan tänds |
-| Tända med skakning | Slå på **Skakstyrning** på Hem. Gäller medan appen är öppen |
-| Släcka snabbt | Skaka två gånger eller lägg telefonen stilla med skärmen nedåt i en knapp sekund |
-| Ändra tiden | 15 s, 30 s, 1 min eller **Egen tid**, 5 s till 60 min. **+15 s** förlänger |
-| Få mer tid automatiskt | **Inställningar → Smart Timeout**. Vinkla telefonen under de sista 5 sekunderna. Högst tre gånger starttiden |
-| Använda med släckt skärm | **Inställningar → Fungera med släckt skärm**. Visar en notis med **Släck** och **Stoppa övervakning** |
-| Få ett mjukt skärmljus | Välj **Stearinljus**. Använder skärmen, inte blixten, och behöver inget tillstånd |
-| Lära appen din skakning | **Träna**: fem skakningar, fem vardagsrörelser och ett kort prov |
-
-Fickskyddet stoppar bara tändning, aldrig släckning. Bakgrundsläget startar aldrig av sig självt efter en omstart av telefonen. Öppna appen en gång.
-
-## Utveckla
-
-| Plats | Innehåll |
-|---|---|
-| `core/` | Ren Kotlin: gester, ljusets tillståndsmaskin, timer, statistik, kalibrering. Ingen Android-kod |
-| `app/` | Compose-gränssnitt, blixt, sensorer, förgrundstjänst, DataStore och Room |
-| `docs/` | Specifikation och testprotokoll |
-| `docs/ursprung/` | Den ursprungliga startkoden och smoke-testerna, oförändrade |
-
-```powershell
+$env:JAVA_HOME = "C:\path\to\jdk-21"
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
 .\gradlew.bat :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
-.\gradlew.bat :app:connectedDebugAndroidTest   # kräver telefon eller emulator
+.\gradlew.bat :app:connectedDebugAndroidTest   # needs a phone or an emulator
 ```
 
-Låsta versioner, alla i `gradle/libs.versions.toml` utom Gradle som ligger i wrappern:
+`:app:assembleRelease` gives an unsigned APK unless there is a `keystore.properties` in the root with `storeFile`, `storePassword` and `keyAlias`. Git ignores that file.
 
-| Del | Version |
+Pinned versions, all in `gradle/libs.versions.toml` except Gradle, which is in the wrapper:
+
+| Component | Version |
 |---|---|
 | Gradle / Android Gradle Plugin | 9.8.2 / 9.4.1 |
 | Kotlin / KSP | 2.4.21 / 2.3.15 |

@@ -3,8 +3,8 @@ package se.motioniq.core
 import kotlin.math.min
 
 /**
- * Skapas först när ljuset bekräftats tänt. Ny instans per session.
- * Schemalägg alltid nästa kontroll vid [deadline]. Svaret false betyder att sessionen måste avslutas.
+ * Created only once the light is confirmed on. A new instance per session.
+ * Always schedule the next check at [deadline]. The answer false means the session must end.
  */
 class Session(val start: Long, seconds: Int, val smart: Boolean) {
     init {

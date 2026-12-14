@@ -17,15 +17,15 @@ class LightMachineTest {
     }
 
     @Test
-    fun `utgangen tid vinner over samtidig gest och gesten forbrukas`() {
+    fun `expired time beats a simultaneous gesture and uses it up`() {
         flashlightOn()
         val effects = machine.handle(LightEvent.TurnOff(EndReason.SHAKE, 30_000))
         assertEquals(LightState.TurningOff(LightMode.FLASHLIGHT, EndReason.TIMEOUT), machine.state)
-        assertEquals("ett enda släckkommando", 1, effects.count { it is LightEffect.SetTorch })
+        assertEquals("a single turn off command", 1, effects.count { it is LightEffect.SetTorch })
     }
 
     @Test
-    fun `tandning i samma ogonblick som stearinljuset gar ut tander inte igen`() {
+    fun `turning on just as the candle expires does not relight it`() {
         turnOn(LightMode.CANDLE, 0)
         val effects = turnOn(LightMode.CANDLE, 30_000)
         assertEquals(LightState.Off, machine.state)
@@ -34,25 +34,25 @@ class LightMachineTest {
     }
 
     @Test
-    fun `forlangning efter deadline ateruppar inte sessionen`() {
+    fun `extension after the deadline does not revive the session`() {
         flashlightOn()
         machine.handle(LightEvent.AddTime(30_000))
         assertEquals(LightState.TurningOff(LightMode.FLASHLIGHT, EndReason.TIMEOUT), machine.state)
     }
 
     @Test
-    fun `timer som vaknar for tidigt laggs om och gammalt id ignoreras`() {
+    fun `early timer is rescheduled and an old id is ignored`() {
         flashlightOn()
         assertEquals(
             listOf(LightEffect.ScheduleDeadline("s1", 30_000)),
             machine.handle(LightEvent.Deadline("s1", 29_990)),
         )
-        assertTrue(machine.handle(LightEvent.Deadline("gammal", 29_991)).isEmpty())
+        assertTrue(machine.handle(LightEvent.Deadline("old", 29_991)).isEmpty())
         assertTrue(machine.state is LightState.On)
     }
 
     @Test
-    fun `besked fran hardvaran behandlas aven nar tiden gatt ut`() {
+    fun `hardware reports are handled even after time has run out`() {
         flashlightOn()
         val effects = machine.handle(LightEvent.TorchReported(false, 30_000))
         assertEquals(LightState.Off, machine.state)

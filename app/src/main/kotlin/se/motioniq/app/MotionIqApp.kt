@@ -36,7 +36,7 @@ class MotionIqApp : Application() {
 
 val Context.container: AppContainer get() = (applicationContext as MotionIqApp).container
 
-/** Enkel manuell injektion. Styrenheten lever lika länge som processen. */
+/** Simple manual injection. The controller lives as long as the process. */
 class AppContainer(context: Context) {
     private val main = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -66,7 +66,7 @@ class AppContainer(context: Context) {
 
     private val mutableSettings = MutableStateFlow<AppSettings?>(null)
 
-    /** Null tills inställningarna lästs från disk första gången. */
+    /** Null until the settings have been read from disk the first time. */
     val settings: StateFlow<AppSettings?> = mutableSettings
 
     val profiles: StateFlow<ProfileBook> =

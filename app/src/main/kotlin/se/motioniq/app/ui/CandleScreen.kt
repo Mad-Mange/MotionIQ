@@ -158,11 +158,11 @@ private fun Control(label: Int, value: Float, enabled: Boolean = true, onChange:
     )
 }
 
-/** Varm radiell gradient med dämpad bakgrund. Ritar om högst cirka 30 gånger per sekund. */
+/** Warm radial gradient on a dimmed background. Redraws at most about 30 times per second. */
 @Composable
 private fun Flame(candle: CandleSettings, modifier: Modifier) {
     val context = LocalContext.current
-    // Den som stängt av animationer i telefonen får ett stilla ljus.
+    // Anyone who has turned off animations on the phone gets a still light.
     val animationsOff = remember {
         Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
     }

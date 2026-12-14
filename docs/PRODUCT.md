@@ -1,25 +1,25 @@
-# Produkt och gränssnitt
+# Product and interface
 
 ## Start
 
-Mörk bakgrund #10141C, text #F3F6FB, mint #68E5C0 för aktiv status, varm bärnsten #FFC477 för ljusläget. Visa status med text och symbol. Minst 48 dp tryckytor, TalkBack och stöd för större text. Visa en kort introduktion med knappen ”Prova skakning” och möjlighet att hoppa över kalibrering.
+Dark background #10141C, text #F3F6FB, mint #68E5C0 for active status, warm amber #FFC477 for the candle mode. Show status with text and a symbol. Touch targets of at least 48 dp, TalkBack and support for larger text. Show a short introduction with the button “Try a shake” and the option to skip calibration.
 
-Nederkant med Hem, Träna, Statistik och Inställningar. På Hem visas överst ”Skakstyrning av / redo / begränsad”, sedan en stor rund av/på-knapp med återstående tid i mitten och under den lägesväljaren Ficklampa / Stearinljus. Visa 15 s, 30 s, 1 min och Egen tid som snabbval. Visa ”+15 s” vid aktivt ljus inom tidsgränsen. Knappen ”Släck” ska alltid vara lätt att nå. Skärmrotation får inte starta om timern.
+Bottom bar with Home, Train, Statistics and Settings. At the top of Home, show “Shake control off / ready / limited”, then a large round on/off button with the time left in the middle and below it the mode selector Flashlight / Candle. Show 15 s, 30 s, 1 min and Custom as quick choices. Show “+15 s” while the light is on and within the time limit. The “Turn off” button must always be easy to reach. Screen rotation must not restart the timer.
 
-## Regler
+## Rules
 
-- Standard 30 sekunder. Egen tid i minuter och sekunder, totalt 5–3600 s. Visa valideringsfel och spara endast giltigt värde. Ändringar gäller nästa tändning. Alla inställningar överlever omstart.
-- Två tydliga rörelsetoppar tänder. Nästa dubbelskakning släcker. Standardkänslighet normal, föreslagna trösklar låg 15, normal 11 och hög 8 m/s² över gravitation. Valfri kort vibration först när ljuset verkligen ändrats. Skakstyrning är av tills användaren aktiverar den.
-- Flip to Off är på från början. En stabil placering med skärmen nedåt i 800 ms släcker båda lägen. Kräv att telefonen först varit utanför positionen sedan tändning. En kort vändning under rörelse räcker inte. Fickskydd och AI får aldrig blockera släckning. Vid skakning för att släcka, mata därför detektorn med pocket=false.
-- Smart Timeout är valbart och initialt av. När högst 5 s återstår ger avsiktlig användning 15 s extra. Första versionen räknar en ny lutning på minst 25 grader som hålls stabil i 400 ms efter minst 1 s stabilt grepp. Beräkna vinkel mellan normaliserade gravitationsvektorer med begränsad skalärprodukt. Kräv fri närhetssensor om sådan finns. Ignorera repetitiva stegrörelser, skakning, skärm nedåt och själva flimret. Nollställ referens efter varje godkänd rörelse. Visa nästa sluttid. Taket är tre gånger starttiden, högst 60 min. Även manuell +15 s följer taket och kräver en separat metod i Session. En utgången session får aldrig återupplivas.
-- Vid samtidiga händelser har släckning och utgången tid företräde. Förbruka gesten så att den inte tänder igen. Lägesbyte släcker först, användaren startar sedan det andra läget.
+- Default 30 seconds. Custom time in minutes and seconds, 5–3600 s in total. Show validation errors and only save a valid value. Changes apply the next time the light is turned on. All settings survive a restart.
+- Two clear motion peaks turn on the light. The next double shake turns it off. Default sensitivity normal, suggested thresholds low 15, normal 11 and high 8 m/s² above gravity. Optional short vibration only once the light has really changed. Shake control is off until the user enables it.
+- Flip to Off is on from the start. Resting steadily face down for 800 ms turns off both modes. Require that the phone has been out of that position since the light was turned on. A brief turn while moving is not enough. The pocket guard and AI must never block turning off. When shaking to turn off, therefore feed the detector with pocket=false.
+- Smart Timeout is optional and initially off. When at most 5 s remain, deliberate use gives 15 s extra. The first version counts a new tilt of at least 25 degrees held steady for 400 ms after at least 1 s of steady grip. Compute the angle between normalised gravity vectors with a clamped dot product. Require an uncovered proximity sensor if there is one. Ignore repetitive steps, shaking, face down and the flicker itself. Reset the reference after every accepted movement. Show the next end time. The cap is three times the starting time, at most 60 min. Manual +15 s also follows the cap and requires a separate method in Session. An expired session must never be revived.
+- When events coincide, turning off and expired time take precedence. Use up the gesture so that it does not turn the light on again. Changing mode turns off first, the user then starts the other mode.
 
-## Candle Mode / Stearinljus
+## Candle Mode
 
-Endast på synlig skärm. Visa en varm, mjuk radial gradient med dämpad bakgrund, två långsamma oregelbundna intensitetskurvor och reglage för värme, ljus och flimmer. Erbjud helt stilla ljus. Undvik snabba blinkningar. Visa kontroller vid tryck och behåll en synlig släckknapp. Använd fönstrets ljusstyrka och keepScreenOn endast medan läget är aktivt. Återställ vid avslut, skärmlås eller när appen lämnas. Ingen kamerabehörighet behövs här. Öppna aldrig skärmen automatiskt från låst läge. I bakgrunden får enbart valt ficklampsläge reagera.
+Only on a visible screen. Show a warm, soft radial gradient on a dimmed background, two slow irregular intensity curves and sliders for warmth, brightness and flicker. Offer a completely still light. Avoid fast flashing. Show the controls on tap and keep a visible turn-off button. Use the window's brightness and keepScreenOn only while the mode is active. Restore on exit, on screen lock or when the app is left. No camera permission is needed here. Never open the screen automatically from the locked state. In the background, only a selected flashlight mode may respond.
 
-## Statistik
+## Statistics
 
-Visa idag, 7 dagar, 30 dagar och totalt. Visa antal tändningar, total lystid, medeltid, skakning kontra knapp, släckorsaker, antal automatiska förlängningar och separata siffror per läge. Diagram per dag med tillgänglig text. Visa tomt läge före första användning. Tillåt radering med bekräftelse.
+Show today, 7 days, 30 days and total. Show the number of starts, total time lit, average time, shake versus button, reasons for turning off, number of automatic extensions and separate figures per mode. A chart per day with accessible text. Show an empty state before first use. Allow deletion with confirmation.
 
-En rad per bekräftad session med UUID, start UTC, lokal zon, läge, startkälla, starttimeout, förlängningar, varaktighet i ms och avslutsorsak. Använd monoton tid för längd och fördela lystid över lokala dygn vid midnatt. Antal räknas vid start. Uppdatera exakt en gång vid avslut. Markera oavslutade rader som avbrutna med okänd längd efter processdöd. Exkludera okända längder från medel och summa. Visa batteriförändring endast som uppmätt förändring för hela telefonen om den kan mätas meningsfullt. Hitta inte på lampans energiförbrukning.
+One row per confirmed session with UUID, start UTC, local zone, mode, start source, starting timeout, extensions, duration in ms and end reason. Use monotonic time for length and spread time lit over local days at midnight. Starts are counted at the start. Update exactly once at the end. Mark unfinished rows as interrupted with unknown length after process death. Exclude unknown lengths from the average and the sum. Show battery change only as a measured change for the whole phone, if it can be measured meaningfully. Do not make up the light's energy use.
