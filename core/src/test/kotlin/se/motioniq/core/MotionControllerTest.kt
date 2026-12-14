@@ -417,6 +417,63 @@ class MotionControllerTest {
         assertTrue(light is LightState.On)
     }
 
+    private fun Rig.shakeFour() {
+        feed(1_600)
+        repeat(4) {
+            feed(20, z = 24.0)
+            feed(280)
+        }
+    }
+
+    @Test
+    fun `acceptance 02 four shakes turn on with the case closed and two turn off`() = rig {
+        motion.onProximity!!(true)
+        shakeFour()
+        assertTrue(light is LightState.On)
+        assertEquals(StartSource.SHAKE, log.started.single().source)
+        feed(1_500)
+        shake()
+        assertEquals(LightState.Off, light)
+    }
+
+    @Test
+    fun `four shakes to turn off with the case closed do not turn it on again`() = rig {
+        lightUp()
+        motion.onProximity!!(true)
+        feed(1_600)
+        repeat(4) {
+            feed(20, z = 24.0)
+            feed(620)
+        }
+        assertEquals(LightState.Off, light)
+        assertEquals(1, log.started.size)
+    }
+
+    @Test
+    fun `running with the phone in a pocket turns on at most once and only briefly`() = rig {
+        motion.onProximity!!(true)
+        feed(2_000)
+        var litMs = 0L
+        // One minute at 170 steps per minute, harder than the threshold on every step.
+        repeat(170) {
+            feed(20, z = 24.0)
+            feed(340)
+            if (light.lit) litMs += 360
+        }
+        assertTrue("starts: ${log.started.size}", log.started.size <= 1)
+        assertTrue("lit for $litMs ms", litMs < 3_000)
+        assertEquals(LightState.Off, light)
+    }
+
+    @Test
+    fun `the profile does not judge four shakes with the case closed`() = rig {
+        controller.updateProfiles(ProfileBook().calibrated(profile(other, likeShake)).activateCandidate())
+        motion.onProximity!!(true)
+        shakeFour()
+        assertTrue(light is LightState.On)
+        assertFalse("there is no double shake to mark", controller.state.value.canReportFalseShake)
+    }
+
     @Test
     fun `unknown proximity sensor blocks and shows as a limitation`() = runTest {
         val r = Rig(this, AppSettings())

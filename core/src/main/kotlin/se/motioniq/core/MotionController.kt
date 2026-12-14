@@ -182,7 +182,7 @@ class MotionController(
         // Check the time before every decision. A delayed timer must never keep the light on.
         if (machine.state is LightState.On) dispatch(LightEvent.Tick(now))
 
-        // The pocket guard only applies to turning on and must never stop a turn-off.
+        // The pocket guard only makes turning on harder and must never stop a turn-off.
         val gesture = detector.sample(s.t, s.x, s.y, s.z, pocket = !wasLit && proximity.blocksStart)
         val on = machine.state is LightState.On
         if (on) flip.sample(s)
@@ -191,6 +191,7 @@ class MotionController(
         when (gesture) {
             Gesture.FaceDown -> if (on && settings.flipToOff && flip.armed) turnOff(EndReason.FLIP)
             is Gesture.DoubleShake -> onShake(gesture, wasLit, now)
+            is Gesture.LongShake -> onLongShake(gesture, now)
             Gesture.None -> if (deliberate) dispatch(LightEvent.DeliberateUse(now))
         }
         if (MonitorLimit.PERSONAL_WARM_UP in mutableState.value.monitor.limits) publish()
@@ -203,10 +204,7 @@ class MotionController(
             if (machine.state.lit && machine.state !is LightState.TurningOff) turnOff(EndReason.SHAKE)
             return
         }
-        // The gesture began while the light was still on, so it was meant to turn it off.
-        if (gesture.firstPeak <= lastLitAt) return
-        if (now - gesture.secondPeak > MAX_EVENT_AGE_MS) return
-        if (settings.mode == LightMode.CANDLE && !foreground) return
+        if (!mayStart(gesture.firstPeak, gesture.secondPeak, now)) return
 
         val vector = window.features(gesture)
         profiles.shadowed(settings)?.let { onShadow(vector != null && it.accepts(vector)) }
@@ -217,6 +215,19 @@ class MotionController(
             shakeVector = vector
             publish()
         }
+    }
+
+    /** The personal profile is left out, since it has only learned what a double shake looks like. */
+    private fun onLongShake(gesture: Gesture.LongShake, now: Long) {
+        if (!settings.shakeEnabled || machine.state.lit) return
+        if (mayStart(gesture.firstPeak, gesture.lastPeak, now)) turnOn(StartSource.SHAKE)
+    }
+
+    private fun mayStart(firstPeak: Long, lastPeak: Long, now: Long): Boolean = when {
+        // The gesture began while the light was still on, so it was meant to turn it off.
+        firstPeak <= lastLitAt -> false
+        now - lastPeak > MAX_EVENT_AGE_MS -> false
+        else -> settings.mode != LightMode.CANDLE || foreground
     }
 
     // --- Light ---

@@ -205,7 +205,7 @@
     <!-- Settings -->
     <string name="settings_gestures">Gestures</string>
     <string name="settings_shake">Shake control</string>
-    <string name="settings_shake_body">Two clear shakes turn on the light, two more turn it off.</string>
+    <string name="settings_shake_body">Two clear shakes turn on the light, two more turn it off. With the case closed or in a pocket, it takes four to turn it on.</string>
     <string name="settings_sensitivity">Sensitivity</string>
     <string name="sensitivity_low">Low</string>
     <string name="sensitivity_normal">Normal</string>

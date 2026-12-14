@@ -33,6 +33,42 @@ class GestureDetectorTest {
     @Test
     fun `pocket guard blocks`() = assertEquals(0, trace(setOf(100, 300), pocket = true))
 
+    /** Times of long shakes with the sensor covered, unless [covered] says otherwise. */
+    private fun long(peaks: List<Int>, end: Int = 6000, covered: (Int) -> Boolean = { true }): List<Gesture.LongShake> {
+        val g = GestureDetector()
+        return (0..end step 10).mapNotNull {
+            g.sample(it.toLong(), 0.0, 0.0, if (it in peaks) PEAK else STILL, covered(it)) as? Gesture.LongShake
+        }
+    }
+
+    @Test
+    fun `covered sensor requires four peaks in a row`() {
+        assertEquals(emptyList<Gesture>(), long(listOf(2000, 2300, 2600)))
+        assertEquals(listOf(Gesture.LongShake(2000, 2900)), long(listOf(2000, 2300, 2600, 2900)))
+        assertEquals("more peaks do not repeat it", 1, long((2000..5000 step 300).toList()).size)
+    }
+
+    @Test
+    fun `four covered peaks follow the same spacing as a double shake`() {
+        assertEquals(1, long(listOf(2000, 2130, 2260, 2390)).size)
+        assertEquals(1, long(listOf(2000, 2650, 3300, 3950)).size)
+        assertEquals("too slow", 0, long(listOf(2000, 2300, 2600, 3260)).size)
+        assertEquals("a bounce is not counted", 0, long(listOf(2000, 2100, 2300, 2400, 2600)).size)
+    }
+
+    @Test
+    fun `a long shake must begin from calm`() {
+        assertEquals("nothing is known before the first sample", 0, long(listOf(1400, 1700, 2000, 2300)).size)
+        assertEquals("1490 ms", 0, long(listOf(2000, 3490, 3790, 4090, 4390)).size)
+        assertEquals("1500 ms", 1, long(listOf(2000, 3500, 3800, 4100, 4400)).size)
+    }
+
+    @Test
+    fun `with the sensor free a long shake is never reported`() {
+        assertEquals(0, long(listOf(2000, 2300, 2600, 2900)) { false }.size)
+        assertEquals("covered after a double shake", 0, long(listOf(2000, 2300, 2600, 2900)) { it > 2400 }.size)
+    }
+
     @Test
     fun `peaks far apart give no gesture`() = assertEquals(0, trace(setOf(100, 800)))
 

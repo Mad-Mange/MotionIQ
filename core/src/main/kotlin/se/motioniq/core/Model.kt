@@ -36,6 +36,7 @@ enum class Proximity {
     FREE,
     COVERED;
 
+    /** A double shake is then not enough to turn on the light, see [Gesture.LongShake]. */
     val blocksStart: Boolean get() = this == UNKNOWN || this == COVERED
     val allowsDeliberateUse: Boolean get() = this == FREE || this == MISSING
 }

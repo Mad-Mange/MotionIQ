@@ -203,7 +203,7 @@
     <!-- Settings -->
     <string name="settings_gestures">Gester</string>
     <string name="settings_shake">Skakstyrning</string>
-    <string name="settings_shake_body">Två tydliga skakningar tänder, två nya släcker.</string>
+    <string name="settings_shake_body">Två tydliga skakningar tänder, två nya släcker. Med stängt fodral eller i fickan krävs fyra för att tända.</string>
     <string name="settings_sensitivity">Känslighet</string>
     <string name="sensitivity_low">Låg</string>
     <string name="sensitivity_normal">Normal</string>
