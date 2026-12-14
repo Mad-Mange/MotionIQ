@@ -2,7 +2,7 @@
 
 Turn on the light with the phone in your hand, without looking for a button. Shake twice to turn it on and twice more to turn it off. Everything stays on the phone: no login, ads, network traffic or microphone.
 
-Version 0.3.0 has been tested in an emulator, **not on a physical phone**. See [HANDOVER.md](HANDOVER.md) for test results and what remains.
+Version 0.3.0 works on a physical Android phone according to its first user, and has been tested more closely in an emulator. Battery use and accidental starts have **not been measured** yet. See [HANDOVER.md](HANDOVER.md) for test results and what remains.
 
 ## Install
 
