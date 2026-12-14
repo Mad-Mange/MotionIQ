@@ -13,6 +13,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import se.motioniq.app.data.ProfileStore
@@ -81,6 +83,11 @@ class AppContainer(context: Context) {
         }
         main.launch { profiles.collect(controller::updateProfiles) }
     }
+
+    fun wantsBackground(s: AppSettings): Boolean = s.shakeEnabled && s.background && camera.granted()
+
+    /** Waits for the settings, since the process may just have started. */
+    suspend fun wantsBackground(): Boolean = wantsBackground(settings.filterNotNull().first())
 
     fun updateSettings(change: (AppSettings) -> AppSettings) {
         io.launch { settingsStore.update(change) }

@@ -36,7 +36,7 @@
     <string name="shake_limited">Shake control limited</string>
     <string name="shake_off_hint">Switch on to turn on the light with a double shake.</string>
     <string name="shake_ready_hint">Shake twice in a row to turn the light on or off.</string>
-    <string name="shake_background_on">Also works with the screen off.</string>
+    <string name="shake_background_on">Also works when the app is closed.</string>
     <string name="shake_foreground_only">Works while the app is open.</string>
     <string name="limit_no_accelerometer">No motion sensor. Use the button.</string>
     <string name="limit_no_proximity">No proximity sensor, so the pocket guard does not work.</string>
@@ -221,10 +221,11 @@
     <string name="settings_smart">Smart Timeout</string>
     <string name="settings_smart_body">Tilt the phone during the last 5 seconds to get 15 more, up to three times the starting time.</string>
     <string name="settings_background">Background</string>
-    <string name="settings_background_title">Work with the screen off</string>
-    <string name="settings_background_body">Shows a notification and uses more battery. Never starts by itself after a reboot, so open the app once.</string>
+    <string name="settings_background_title">Always on in the background</string>
+    <string name="settings_background_body">Shakes work even when the app is closed and the screen is off. Starts again after a reboot, once you have unlocked the phone. Shows a notification and uses more battery.</string>
     <string name="settings_background_needs_shake">Turn on shake control first.</string>
     <string name="settings_background_no_wake_up">This phone has no wake-up motion sensor. Shakes may be missed while the screen is off.</string>
+    <string name="settings_battery_body">If the phone still stops MotionIQ, open the app\'s settings and choose Battery → Unrestricted.</string>
     <string name="settings_notification_denied">The notification is hidden. Stop monitoring here in the app.</string>
     <string name="settings_rate">Low-power sampling</string>
     <string name="settings_rate_body">Reads the motion sensor 25 times per second instead of 50. May miss quick shakes.</string>

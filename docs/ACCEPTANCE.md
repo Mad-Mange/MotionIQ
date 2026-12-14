@@ -16,7 +16,7 @@ Mark each row as passed, failed or not run. Note the phone model, Android versio
 | 10 | Calibrate, evaluate with new examples, undo and delete | The profile only controls turning on. No raw data or network traffic |
 | 11 | Stop the service from the notification while the light is on, also test process death | Resources are released on stop. No double counting after a restart |
 | 12 | Lock the phone for 15 min, try the gesture and measure the 30 s timeout with an external clock | Report hits and actual turn-off time. Target ±1 s. Show the limitation if it fails |
-| 13 | Repeat 12 with battery saver, without a wake-up sensor and after a reboot | No hidden autostart or false promise of support |
+| 13 | Repeat 12 with battery saver, without a wake-up sensor and after a reboot | Monitoring comes back after the reboot only if the user has it on. No false promise of support |
 | 14 | Walk with the phone in your pocket for 30 min, then make 30 double shakes in your hand | Suggested target: 0 accidental and at least 27 of 30 intentional |
 | 15 | Compare two equally long nights with the same phone and settings, monitoring off and on respectively | Report the difference in percentage points per hour and any uncertainty |
 | 16 | Denied notification, missing flash, missing accelerometer, large text and TalkBack | Working fallback and a reachable stop button |

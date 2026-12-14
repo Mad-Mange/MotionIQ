@@ -1,10 +1,7 @@
 package se.motioniq.app.ui
 
-import android.Manifest
 import android.app.NotificationManager
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import android.os.PowerManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,7 +37,6 @@ import se.motioniq.app.BuildConfig
 import se.motioniq.app.R
 import se.motioniq.core.AppSettings
 import se.motioniq.core.ControllerState
-import se.motioniq.core.LightMode
 import se.motioniq.core.Sensitivity
 
 @Composable
@@ -49,6 +45,8 @@ fun SettingsScreen(
     settings: AppSettings,
     control: ControllerState,
     gate: (onGranted: () -> Unit) -> Unit,
+    askNotice: (then: () -> Unit) -> Unit,
+    onEnableShake: () -> Unit,
     onCalibrate: () -> Unit,
 ) {
     val profiles by model.profiles.collectAsStateWithLifecycle()
@@ -70,10 +68,7 @@ fun SettingsScreen(
                 stringResource(R.string.settings_shake),
                 stringResource(R.string.settings_shake_body),
                 settings.shakeEnabled,
-                { on ->
-                    val apply = { model.update { it.copy(shakeEnabled = on) } }
-                    if (on && settings.mode == LightMode.FLASHLIGHT && model.hasFlash) gate(apply) else apply()
-                },
+                { on -> if (on) onEnableShake() else model.update { it.copy(shakeEnabled = false) } },
             )
             Text(stringResource(R.string.settings_sensitivity))
             Column(Modifier.selectableGroup()) {
@@ -106,7 +101,7 @@ fun SettingsScreen(
         }
 
         SectionCard(title = stringResource(R.string.settings_background)) {
-            BackgroundRow(model, settings, control, gate)
+            BackgroundRow(model, settings, control, gate, askNotice)
             SwitchRow(
                 stringResource(R.string.settings_rate),
                 stringResource(R.string.settings_rate_body),
@@ -180,18 +175,17 @@ private fun BackgroundRow(
     settings: AppSettings,
     control: ControllerState,
     gate: (onGranted: () -> Unit) -> Unit,
+    askNotice: (then: () -> Unit) -> Unit,
 ) {
-    val notifications = LocalContext.current.getSystemService(NotificationManager::class.java)
+    val context = LocalContext.current
+    val notifications = context.getSystemService(NotificationManager::class.java)
+    val power = context.getSystemService(PowerManager::class.java)
     var noticeVisible by remember { mutableStateOf(notifications.areNotificationsEnabled()) }
+    var unrestricted by remember { mutableStateOf(power.isIgnoringBatteryOptimizations(context.packageName)) }
     LifecycleResumeEffect(Unit) {
         noticeVisible = notifications.areNotificationsEnabled()
+        unrestricted = power.isIgnoringBatteryOptimizations(context.packageName)
         onPauseOrDispose {}
-    }
-    val enable = { model.update { it.copy(background = true) } }
-    // The mode starts even if the notification is denied. The app then shows where to stop it instead.
-    val askNotice = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        noticeVisible = ok
-        enable()
     }
     SwitchRow(
         stringResource(R.string.settings_background_title),
@@ -203,13 +197,7 @@ private fun BackgroundRow(
             if (!on) {
                 model.update { it.copy(background = false) }
             } else {
-                gate {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !noticeVisible) {
-                        askNotice.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    } else {
-                        enable()
-                    }
-                }
+                gate { askNotice { model.update { it.copy(background = true) } } }
             }
         },
         Modifier.testTag("background"),
@@ -217,6 +205,16 @@ private fun BackgroundRow(
     )
     if (!model.hasWakeUp) Warning(R.string.settings_background_no_wake_up)
     if (control.backgroundRunning && !noticeVisible) Warning(R.string.settings_notification_denied)
+    if (control.backgroundRunning && !unrestricted) {
+        Text(
+            stringResource(R.string.settings_battery_body),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Palette.Muted,
+        )
+        TextButton({ context.openAppSettings() }, Modifier.heightIn(min = 48.dp)) {
+            Text(stringResource(R.string.open_settings))
+        }
+    }
 }
 
 @Composable

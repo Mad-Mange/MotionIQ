@@ -13,6 +13,7 @@ import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -25,8 +26,8 @@ import se.motioniq.core.ControllerState
 import se.motioniq.core.EndReason
 
 /**
- * Optional monitoring in the background. Only started from the visible app, never after a reboot
- * and never by the system on its own (START_NOT_STICKY).
+ * Monitoring in the background. Keeps going until the user switches it off: the system restarts it
+ * if the process is closed (START_STICKY) and [RestartReceiver] does so after a reboot or an update.
  */
 class MonitorService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -41,17 +42,18 @@ class MonitorService : Service() {
                 if (!running) stopSelf()
             }
             ACTION_STOP -> stopMonitoring()
+            // Without an intent, the system is restarting the service after closing the process.
             else -> startMonitoring()
         }
-        return START_NOT_STICKY
+        return if (running) START_STICKY else START_NOT_STICKY
     }
 
     private fun startMonitoring() {
         if (running) return
         createChannel()
         try {
-            val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA
+            val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
             } else {
                 0
             }
@@ -71,6 +73,10 @@ class MonitorService : Service() {
         running = true
         container.controller.setService(true)
         scope.launch {
+            // After a restart by the system, the choice or the permission may be gone.
+            if (!container.wantsBackground()) leave()
+        }
+        scope.launch {
             container.controller.state.map { it.isLit }.distinctUntilChanged().collect { lit ->
                 getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(lit))
             }
@@ -87,6 +93,12 @@ class MonitorService : Service() {
     private fun stopMonitoring() {
         container.updateSettings { it.copy(background = false) }
         container.controller.stopMonitoring()
+        running = false
+        leave()
+    }
+
+    private fun leave() {
+        if (running) container.controller.setService(false)
         running = false
         scope.cancel()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
@@ -153,6 +165,11 @@ class MonitorService : Service() {
         /** May only be called while the app is visible. */
         fun start(context: Context) {
             context.startService(Intent(context, MonitorService::class.java))
+        }
+
+        /** For a start without a visible app, which the system allows after a reboot and an update. */
+        fun restore(context: Context) {
+            ContextCompat.startForegroundService(context, Intent(context, MonitorService::class.java))
         }
 
         fun stop(context: Context) {

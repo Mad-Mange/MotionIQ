@@ -34,7 +34,7 @@
     <string name="shake_limited">Skakstyrning begränsad</string>
     <string name="shake_off_hint">Slå på för att tända med en dubbelskakning.</string>
     <string name="shake_ready_hint">Skaka två gånger i följd för att tända eller släcka.</string>
-    <string name="shake_background_on">Gäller även när skärmen är släckt.</string>
+    <string name="shake_background_on">Gäller även när appen är stängd.</string>
     <string name="shake_foreground_only">Gäller medan appen är öppen.</string>
     <string name="limit_no_accelerometer">Rörelsesensor saknas. Använd knappen.</string>
     <string name="limit_no_proximity">Närhetssensor saknas, så fickskyddet fungerar inte.</string>
@@ -219,10 +219,11 @@
     <string name="settings_smart">Smart Timeout</string>
     <string name="settings_smart_body">Vinkla om telefonen under de sista 5 sekunderna så får du 15 sekunder till, högst tre gånger starttiden.</string>
     <string name="settings_background">Bakgrund</string>
-    <string name="settings_background_title">Fungera med släckt skärm</string>
-    <string name="settings_background_body">Visar en notis och använder mer batteri. Startar aldrig av sig själv efter omstart, öppna appen en gång.</string>
+    <string name="settings_background_title">Alltid igång i bakgrunden</string>
+    <string name="settings_background_body">Skakning fungerar även när appen är stängd och skärmen släckt. Startar igen efter omstart, när du har låst upp telefonen. Visar en notis och använder mer batteri.</string>
     <string name="settings_background_needs_shake">Slå på skakstyrning först.</string>
     <string name="settings_background_no_wake_up">Telefonen saknar väckande rörelsesensor. Skakning med släckt skärm kan utebli.</string>
+    <string name="settings_battery_body">Om telefonen ändå stoppar MotionIQ, öppna appens inställningar och välj Batteri → Obegränsad.</string>
     <string name="settings_notification_denied">Notisen är dold. Stoppa övervakningen här i appen.</string>
     <string name="settings_rate">Energisnål avläsning</string>
     <string name="settings_rate_body">Läser rörelsesensorn 25 gånger per sekund i stället för 50. Kan missa snabba skakningar.</string>

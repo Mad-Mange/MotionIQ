@@ -91,6 +91,7 @@ fun HomeScreen(
     settings: AppSettings,
     control: ControllerState,
     gate: (onGranted: () -> Unit) -> Unit,
+    onEnableShake: () -> Unit,
 ) {
     val toggle = {
         val needsCamera = settings.mode == LightMode.FLASHLIGHT && model.hasFlash &&
@@ -99,8 +100,7 @@ fun HomeScreen(
     }
     val status = @Composable {
         MonitorCard(settings, control) { on ->
-            val enable = { model.update { it.copy(shakeEnabled = on) } }
-            if (on && settings.mode == LightMode.FLASHLIGHT && model.hasFlash) gate(enable) else enable()
+            if (on) onEnableShake() else model.update { it.copy(shakeEnabled = false) }
         }
     }
     val choices = @Composable {

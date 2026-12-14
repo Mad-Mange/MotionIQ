@@ -1,8 +1,11 @@
 package se.motioniq.app.ui
 
 import android.Manifest
+import android.app.NotificationManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -34,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -204,14 +208,7 @@ fun rememberCameraGate(granted: () -> Boolean): (onGranted: () -> Unit) -> Unit 
             title = stringResource(R.string.permission_title),
             body = stringResource(R.string.permission_body),
             confirm = stringResource(R.string.open_settings),
-            onConfirm = {
-                activity?.startActivity(
-                    Intent(
-                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.fromParts("package", activity.packageName, null),
-                    ),
-                )
-            },
+            onConfirm = { activity?.openAppSettings() },
             onDismiss = { explain = false },
         )
     }
@@ -224,3 +221,30 @@ fun rememberCameraGate(granted: () -> Boolean): (onGranted: () -> Unit) -> Unit 
         }
     }
 }
+
+/**
+ * Asks for the notification that background mode shows. The mode starts even if the answer is no,
+ * and the settings page then shows where to stop it instead.
+ */
+@Composable
+fun rememberNotificationGate(): (then: () -> Unit) -> Unit {
+    val notifications = LocalContext.current.getSystemService(NotificationManager::class.java)
+    var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        val action = pending
+        pending = null
+        action?.invoke()
+    }
+    return { then ->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notifications.areNotificationsEnabled()) {
+            pending = then
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            then()
+        }
+    }
+}
+
+fun Context.openAppSettings() = startActivity(
+    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)),
+)

@@ -57,7 +57,8 @@ data class AppSettings(
     val vibrate: Boolean = false,
     val flipToOff: Boolean = true,
     val smartTimeout: Boolean = false,
-    val background: Boolean = false,
+    /** Applies once shake control is on. */
+    val background: Boolean = true,
     val sampleRateHz: Int = 50,
     val candle: CandleSettings = CandleSettings(),
 )

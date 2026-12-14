@@ -229,6 +229,18 @@ class AppTest {
     }
 
     @Test
+    fun shakeControlRunsInTheBackgroundByDefaultAndCanBeSwitchedOff() {
+        configure(AppSettings(introSeen = true, shakeEnabled = true))
+        await("background mode") { container.controller.state.value.backgroundRunning }
+        scenario.moveToState(Lifecycle.State.CREATED)
+        Thread.sleep(700)
+        assertTrue("keeps running without the app", container.controller.state.value.backgroundRunning)
+        scenario.moveToState(Lifecycle.State.RESUMED)
+        configure(AppSettings(introSeen = true, shakeEnabled = true, background = false))
+        await("background mode off") { !container.controller.state.value.backgroundRunning }
+    }
+
+    @Test
     fun tabsAreReachableAndStatisticsCanBeDeleted() {
         click(text(R.string.nav_stats))
         compose.onNodeWithText(text(R.string.stats_empty_title)).assertIsDisplayed()

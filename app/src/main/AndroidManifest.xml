@@ -6,9 +6,10 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Only during an active flashlight session, always with a time limit. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <!-- Only for the optional background mode. -->
+    <!-- Only for background mode, which the user can switch off. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Guard: the app must never get network access, not even through a library. -->
@@ -43,6 +44,20 @@
         <service
             android:name=".MonitorService"
             android:exported="false"
-            android:foregroundServiceType="camera" />
+            android:foregroundServiceType="specialUse">
+            <!-- The camera type does not fit: no camera is opened, and it may not start after a reboot. -->
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Listens to the motion sensor so that a double shake can turn the flashlight on or off while the app is closed. The user can stop it from the notification." />
+        </service>
+
+        <receiver
+            android:name=".RestartReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

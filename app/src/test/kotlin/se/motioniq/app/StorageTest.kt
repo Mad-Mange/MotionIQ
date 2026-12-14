@@ -78,7 +78,7 @@ class StorageTest {
         assertFalse(settings.shakeEnabled)
         assertTrue(settings.flipToOff)
         assertFalse(settings.smartTimeout)
-        assertFalse(settings.background)
+        assertTrue("runs in the background once shake control is on", settings.background)
     }
 
     @Test
@@ -92,7 +92,7 @@ class StorageTest {
             vibrate = true,
             flipToOff = false,
             smartTimeout = true,
-            background = true,
+            background = false,
             sampleRateHz = 25,
             candle = CandleSettings(0.1f, 0.9f, 0.3f, still = true),
         )

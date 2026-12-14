@@ -78,12 +78,10 @@ class MainActivity : ComponentActivity() {
                 if (control.light.isCandle) candle.brightness else null
             }.distinctUntilChanged().collect(::applyCandleWindow)
         }
-        // Background mode may only be started from here, while the app is visible.
+        // Follows the switches while the app is visible. RestartReceiver takes care of reboots.
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                model.settings.map { s ->
-                    s != null && s.background && s.shakeEnabled && model.cameraGranted()
-                }.distinctUntilChanged().collect { wanted ->
+                model.settings.map { s -> s != null && container.wantsBackground(s) }.distinctUntilChanged().collect { wanted ->
                     if (wanted) MonitorService.start(this@MainActivity) else MonitorService.stop(this@MainActivity)
                 }
             }
@@ -144,9 +142,15 @@ fun AppRoot(model: MainViewModel, train: TrainViewModel, stats: StatsViewModel) 
     val control by model.control.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
     val gate = rememberCameraGate(model::cameraGranted)
+    val askNotice = rememberNotificationGate()
 
     Surface(Modifier.fillMaxSize(), color = Palette.Background) {
         val current = settings ?: return@Surface
+        val enableShake = {
+            val enable = { model.update { it.copy(shakeEnabled = true, introSeen = true) } }
+            val withNotice = { if (current.background) askNotice(enable) else enable() }
+            if (current.mode == LightMode.FLASHLIGHT && model.hasFlash) gate(withNotice) else withNotice()
+        }
         when {
             control.light.isCandle -> {
                 val candle by model.candle.collectAsStateWithLifecycle()
@@ -155,9 +159,7 @@ fun AppRoot(model: MainViewModel, train: TrainViewModel, stats: StatsViewModel) 
             !current.introSeen -> IntroScreen(
                 train = train,
                 hasAccelerometer = model.hasAccelerometer,
-                onEnable = {
-                    gate { model.update { it.copy(shakeEnabled = true, introSeen = true) } }
-                },
+                onEnable = enableShake,
                 onCalibrate = {
                     tab = Tab.TRAIN
                     model.update { it.copy(introSeen = true) }
@@ -179,10 +181,12 @@ fun AppRoot(model: MainViewModel, train: TrainViewModel, stats: StatsViewModel) 
                 ) { padding ->
                     Box(Modifier.padding(padding)) {
                         when (tab) {
-                            Tab.HOME -> HomeScreen(model, current, control, gate)
+                            Tab.HOME -> HomeScreen(model, current, control, gate, enableShake)
                             Tab.TRAIN -> TrainScreen(train, current)
                             Tab.STATS -> StatsScreen(stats)
-                            Tab.SETTINGS -> SettingsScreen(model, current, control, gate) { tab = Tab.TRAIN }
+                            Tab.SETTINGS -> SettingsScreen(model, current, control, gate, askNotice, enableShake) {
+                                tab = Tab.TRAIN
+                            }
                         }
                     }
                 }

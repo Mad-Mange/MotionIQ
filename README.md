@@ -2,13 +2,13 @@
 
 Turn on the light with the phone in your hand, without looking for a button. Shake twice to turn it on and twice more to turn it off. Everything stays on the phone: no login, ads, network traffic or microphone.
 
-Version 0.1.0 has been tested in an emulator, **not on a physical phone**. See [HANDOVER.md](HANDOVER.md) for test results and what remains.
+Version 0.2.0 has been tested in an emulator, **not on a physical phone**. See [HANDOVER.md](HANDOVER.md) for test results and what remains.
 
 ## Install
 
 Requires Android 8.0 (API 26) or later.
 
-1. Download `MotionIQ-0.1.0.apk` from [Releases](https://github.com/Mad-Mange/MotionIQ/releases) on your phone.
+1. Download `MotionIQ-0.2.0.apk` from [Releases](https://github.com/Mad-Mange/MotionIQ/releases) on your phone.
 2. Open the file. Android asks you to allow installs from your browser or file manager the first time.
 
 The app is in English, and in Swedish on phones set to Swedish. If you already have a debug build installed, uninstall it first, because it is signed with a different key. That deletes its statistics and profile.
@@ -18,15 +18,17 @@ The app is in English, and in Swedish on phones set to Swedish. If you already h
 | To | Do this |
 |---|---|
 | Turn the light on or off | Tap the round button. Camera permission is requested the first time the flashlight turns on |
-| Turn it on with a shake | Switch on **Shake control** on Home. Works while the app is open |
+| Turn it on with a shake | Switch on **Shake control** on Home. It keeps working when the app is closed and after a reboot |
 | Turn it off quickly | Shake twice, or put the phone down with the screen facing down and keep it still for just under a second |
 | Change the time | 15 s, 30 s, 1 min or **Custom**, 5 s to 60 min. **+15 s** extends it |
 | Get more time automatically | **Settings → Smart Timeout**. Tilt the phone during the last 5 seconds. Up to three times the starting time |
-| Use it with the screen off | **Settings → Work with the screen off**. Shows a notification with **Turn off** and **Stop monitoring** |
+| Only use shakes while the app is open | Switch off **Settings → Always on in the background**, or tap **Stop monitoring** in the notification |
 | Get a soft screen light | Choose **Candle**. Uses the screen, not the flash, and needs no permission |
 | Teach the app your shake | **Train**: five shakes, five everyday movements and a short test |
 
-The pocket guard only stops the light from turning on, never from turning off. Background mode never starts by itself after the phone reboots. Open the app once.
+The pocket guard only stops the light from turning on, never from turning off. After a reboot, shakes work once you have unlocked the phone for the first time.
+
+Always listening uses battery. How much has not been measured yet. With the screen off, shakes only work reliably on phones with a wake-up motion sensor, see **Settings → Phone hardware**.
 
 ## Develop
 

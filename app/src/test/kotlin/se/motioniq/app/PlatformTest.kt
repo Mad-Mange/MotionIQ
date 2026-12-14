@@ -39,7 +39,7 @@ class PlatformTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     @Test
-    fun `the manifest has no network microphone or autostart`() {
+    fun `the manifest has no network or microphone`() {
         val info = context.packageManager.getPackageInfo(
             context.packageName,
             PackageManager.GET_PERMISSIONS or PackageManager.GET_SERVICES or PackageManager.GET_RECEIVERS,
@@ -49,12 +49,13 @@ class PlatformTest {
             Manifest.permission.INTERNET,
             Manifest.permission.ACCESS_NETWORK_STATE,
             Manifest.permission.RECORD_AUDIO,
-            Manifest.permission.RECEIVE_BOOT_COMPLETED,
         ).forEach { assertFalse(it, it in permissions) }
 
         val service = info.services!!.single { it.name == MonitorService::class.java.name }
-        assertEquals(ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA, service.foregroundServiceType)
+        assertEquals(ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE, service.foregroundServiceType)
         assertFalse(service.exported)
+        val receiver = info.receivers!!.single { it.name == RestartReceiver::class.java.name }
+        assertFalse("only the system may restart monitoring", receiver.exported)
         assertEquals(0, info.applicationInfo!!.flags and ApplicationInfo.FLAG_ALLOW_BACKUP)
     }
 
