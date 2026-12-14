@@ -1,0 +1,86 @@
+package se.motioniq.core
+
+import kotlin.math.*
+
+// One serialized owner. Times in monotonic milliseconds. Sensor input in m/s².
+class GestureDetector(private val threshold: Double = 11.0) {
+    private var first: Long? = null
+    private var down: Long? = null
+    private var ready = true
+    private var lockedUntil = 0L
+    private var last = -1L
+    enum class Event { NONE, DOUBLE_SHAKE, FACE_DOWN }
+
+    fun sample(t: Long, x: Double, y: Double, z: Double, pocket: Boolean): Event {
+        if (t <= last) return Event.NONE
+        if (last >= 0 && t - last > 200) {
+            first = null
+            down = null
+            ready = true
+        }
+        last = t
+        val norm = sqrt(x*x + y*y + z*z)
+        val stillDown = z < -8.8 && abs(norm - 9.81) < 1.4
+        if (!stillDown) down = null
+        else {
+            val since = down ?: t.also { down = it }
+            if (t - since >= 800) {
+                first = null
+                return Event.FACE_DOWN
+            }
+        }
+        if (pocket || t < lockedUntil) {
+            first = null
+            ready = false
+            return Event.NONE
+        }
+        val a = abs(norm - 9.81)
+        if (a < threshold * 0.4) ready = true
+        if (!ready || a < threshold) return Event.NONE
+        ready = false
+        val delta = t - (first ?: t)
+        if (delta in 130L..650L) {
+            first = null
+            lockedUntil = t + 1200
+            return Event.DOUBLE_SHAKE
+        }
+        if (first == null || delta > 650) first = t
+        return Event.NONE
+    }
+}
+
+// Create only on confirmed ON. Always schedule the next check at deadline.
+// Use a fresh instance per session. A false result means the session must end.
+class Session(val start: Long, seconds: Int, val smart: Boolean) {
+    init { require(seconds in 5..3600) }
+    val cap = start + min(seconds * 3000L, 3600000L)
+    var deadline = start + seconds * 1000L
+        private set
+    fun addTime(now: Long): Boolean {
+        if (now >= deadline || deadline >= cap) return false
+        deadline = min(deadline + 15000L, cap)
+        return true
+    }
+    fun active(now: Long, deliberateUse: Boolean = false): Boolean {
+        if (now >= deadline) return false
+        if (smart && deliberateUse && deadline - now <= 5000L)
+            addTime(now)
+        return true
+    }
+}
+
+// Calibrated nearest-centroid classifier. Inputs already normalized by fixed scales.
+class PersonalShake(yes: List<DoubleArray>, no: List<DoubleArray>) {
+    private fun center(rows: List<DoubleArray>): DoubleArray {
+        require(rows.size >= 5 && rows.all { it.size == 4 && it.all { v -> v.isFinite() } })
+        return DoubleArray(4) { i -> rows.map { it[i] }.average() }
+    }
+    private val positive = center(yes)
+    private val negative = center(no)
+    fun accepts(v: DoubleArray): Boolean {
+        require(v.size == 4)
+        fun distance(c: DoubleArray) = sqrt(v.indices.sumOf { (v[it]-c[it]).pow(2) })
+        val d = distance(positive)
+        return d <= 0.7 && d + 0.10 < distance(negative)
+    }
+}

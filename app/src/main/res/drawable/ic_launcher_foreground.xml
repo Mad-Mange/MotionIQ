@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lutad ficklampa med två rörelsestreck, inom den säkra zonen på 72 dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="30"
+        android:scaleX="0.95"
+        android:scaleY="0.95">
+        <path
+            android:fillColor="@color/mint"
+            android:pathData="M42,34h24v6H42V34zM42,43v2l5,7v22h14V52l5,-7v-2H42zM54,62c-1.8,0 -3,-1.2 -3,-3s1.2,-3 3,-3s3,1.2 3,3S55.8,62 54,62z"
+            android:fillType="evenOdd" />
+        <path
+            android:pathData="M37,52v18M31,57v10M71,52v18M77,57v10"
+            android:strokeWidth="2.8"
+            android:strokeColor="#F3F6FB"
+            android:strokeLineCap="round" />
+    </group>
+</vector>

@@ -1,0 +1,32 @@
+import se.motioniq.core.*
+import se.motioniq.core.GestureDetector.Event.*
+
+fun main() {
+    fun trace(peaks: Set<Int>, pocket: Boolean = false) = GestureDetector().let { g ->
+        (0..1000 step 20).count {
+            g.sample(it.toLong(),0.0,0.0, if (it in peaks) 24.0 else 9.81,pocket) == DOUBLE_SHAKE
+        }
+    }
+    check(trace(setOf(100,300,500,700)) == 1)
+    check(trace(setOf(100,300),true) == 0)
+    check(trace(setOf(100,800)) == 0)
+    check(trace(setOf(100)) == 0)
+    val g = GestureDetector()
+    for (t in 0..800 step 20)
+        check((g.sample(t.toLong(),0.0,0.0,-9.81,true) == FACE_DOWN) == (t == 800))
+    val s = Session(0,30,true)
+    check(s.active(25000,true) && s.deadline == 45000L)
+    for (i in 40..85 step 15) check(s.active(i*1000L,true))
+    check(s.deadline == 90000L && !s.active(90000,true))
+    val fixed = Session(0,30,false)
+    check(fixed.active(29000,true) && !fixed.active(30000,true))
+    check(!fixed.addTime(30000))
+    val manual = Session(0,5,false)
+    check(manual.addTime(1000) && manual.deadline == 15000L)
+    val pos = doubleArrayOf(.8,.5,.5,.3)
+    val neg = doubleArrayOf(.2,.2,.1,.1)
+    val model = PersonalShake(List(5){pos},List(5){neg})
+    check(model.accepts(pos) && !model.accepts(neg))
+    check(!PersonalShake(List(5){pos},List(5){pos}).accepts(pos))
+    println("MotionIQ smoke tests passed")
+}

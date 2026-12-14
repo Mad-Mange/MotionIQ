@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="sv">
+    <string name="app_name" translatable="false">MotionIQ</string>
+
+    <!-- Gemensamt -->
+    <string name="turn_off">Släck</string>
+    <string name="cancel">Avbryt</string>
+    <string name="ok">OK</string>
+    <string name="save">Spara</string>
+    <string name="nav_home">Hem</string>
+    <string name="nav_train">Träna</string>
+    <string name="nav_stats">Statistik</string>
+    <string name="nav_settings">Inställningar</string>
+    <string name="mode_flashlight">Ficklampa</string>
+    <string name="mode_candle">Stearinljus</string>
+    <string name="plus_15">+15 s</string>
+    <string name="plus_15_description">Lägg till 15 sekunder</string>
+
+    <!-- Introduktion -->
+    <string name="intro_title">Tänd lampan med en skakning</string>
+    <string name="intro_body">Skaka telefonen två gånger i följd så tänds lampan. Skaka igen, eller lägg telefonen med skärmen nedåt, så släcks den. Lampan släcks också av sig själv efter 30 sekunder.</string>
+    <string name="intro_privacy">Inget konto, ingen reklam och inget nätverk. Allt stannar på telefonen.</string>
+    <string name="intro_try">Prova skakning</string>
+    <string name="intro_listening">Skaka två gånger i följd nu</string>
+    <string name="intro_success">Där satt den! Två tydliga toppar.</string>
+    <string name="intro_no_sensor">Telefonen saknar rörelsesensor. Du kan tända och släcka med knappen.</string>
+    <string name="intro_enable">Slå på skakstyrning</string>
+    <string name="intro_calibrate">Kalibrera efter mig</string>
+    <string name="intro_skip">Hoppa över kalibrering</string>
+
+    <!-- Hem -->
+    <string name="shake_off">Skakstyrning av</string>
+    <string name="shake_ready">Skakstyrning redo</string>
+    <string name="shake_limited">Skakstyrning begränsad</string>
+    <string name="shake_off_hint">Slå på för att tända med en dubbelskakning.</string>
+    <string name="shake_ready_hint">Skaka två gånger i följd för att tända eller släcka.</string>
+    <string name="shake_background_on">Gäller även när skärmen är släckt.</string>
+    <string name="shake_foreground_only">Gäller medan appen är öppen.</string>
+    <string name="limit_no_accelerometer">Rörelsesensor saknas. Använd knappen.</string>
+    <string name="limit_no_proximity">Närhetssensor saknas, så fickskyddet fungerar inte.</string>
+    <string name="limit_waiting_proximity">Väntar på närhetssensorn.</string>
+    <string name="limit_no_wake_up">Skakning med släckt skärm kan utebli.</string>
+    <string name="limit_no_flash">Telefonen saknar blixt. Stearinljus fungerar.</string>
+    <string name="limit_no_camera">Kameratillstånd saknas. Det krävs för ficklampan.</string>
+    <string name="limit_candle_screen">Stearinljus reagerar bara när skärmen är tänd.</string>
+    <string name="limit_warm_up">Den personliga profilen behöver en sekunds rörelsedata först.</string>
+    <string name="limit_profile_mismatch">Din profil passar inte nuvarande känslighet. Standardläget används.</string>
+    <string name="limit_background_refused">Systemet tillät inte bakgrundsläget. Det fungerar medan appen är öppen.</string>
+
+    <string name="light_on_button">Tänd</string>
+    <string name="light_turning_on">Tänder …</string>
+    <string name="light_turning_off">Släcker …</string>
+    <string name="light_tap_to_turn_off">Tryck för att släcka</string>
+    <string name="light_is_off">Släckt</string>
+    <string name="light_external">Tänd utanför appen</string>
+    <string name="light_maybe_lit">Kan vara tänd</string>
+    <string name="ends_at">Släcks %1$s</string>
+    <string name="describe_flashlight_on">Tänd ficklampan</string>
+    <string name="describe_flashlight_off">Släck ficklampan</string>
+    <string name="describe_candle_on">Tänd stearinljuset</string>
+    <string name="describe_candle_off">Släck stearinljuset</string>
+    <string name="describe_lit">Tänd. Släcks klockan %1$s.</string>
+    <string name="timeout_title">Släck automatiskt efter</string>
+    <string name="timeout_custom">Egen tid</string>
+    <string name="timeout_custom_value">Egen tid: %1$s</string>
+    <string name="timeout_dialog_title">Egen tid</string>
+    <string name="timeout_dialog_body">Från 5 sekunder till 60 minuter. Gäller nästa gång du tänder.</string>
+    <string name="timeout_minutes">Minuter</string>
+    <string name="timeout_seconds">Sekunder</string>
+    <string name="timeout_error">Ange en tid mellan 5 sekunder och 60 minuter.</string>
+    <string name="duration_seconds">%1$d s</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_minutes_seconds">%1$d min %2$d s</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="external_notice">Lampan är tänd av en annan app eller systemet. MotionIQ släcker den inte automatiskt.</string>
+    <string name="false_shake">Det var ingen skakning</string>
+    <string name="false_shake_hint">Släcker och sparar exemplet i en kandidatprofil.</string>
+
+    <!-- Fel -->
+    <string name="problem_no_flash">Telefonen har ingen bakre blixt. Välj Stearinljus i stället.</string>
+    <string name="problem_no_permission">Ficklampan behöver kameratillstånd. Inga bilder tas.</string>
+    <string name="problem_camera_busy">Kameran används av en annan app. Stäng den och försök igen.</string>
+    <string name="problem_turn_on_failed">Lampan gick inte att tända. Försök igen.</string>
+    <string name="problem_not_confirmed">Telefonen bekräftade inte att lampan tändes. Försök igen.</string>
+    <string name="problem_turn_off_failed">Lampan kan fortfarande vara tänd. Försök igen eller släck med ficklampsknappen i systemets snabbpanel.</string>
+    <string name="give_permission">Ge tillstånd</string>
+    <string name="permission_title">Kameratillstånd saknas</string>
+    <string name="permission_body">Android räknar blixten som en del av kameran. Ge MotionIQ tillstånd till kameran i telefonens inställningar. Inga bilder tas. Stearinljus fungerar utan tillstånd.</string>
+    <string name="open_settings">Öppna inställningar</string>
+
+    <!-- Stearinljus -->
+    <string name="candle_description">Stearinljus. Tryck för att visa eller dölja reglagen.</string>
+    <string name="candle_warmth">Värme</string>
+    <string name="candle_brightness">Ljus</string>
+    <string name="candle_flicker">Flimmer</string>
+    <string name="candle_still">Helt stilla ljus</string>
+
+    <!-- Träna -->
+    <string name="train_title">Lär appen din skakning</string>
+    <string name="train_intro">Standardläget fungerar direkt. En personlig profil gör att lampan bara tänds av skakningar som liknar dina. Den påverkar aldrig släckning. Lampan tänds inte medan du tränar.</string>
+    <string name="train_start">Börja kalibrera</string>
+    <string name="train_restart">Kalibrera om</string>
+    <string name="train_shake_title">Skakning %1$d av %2$d</string>
+    <string name="train_shake_body">Håll telefonen som vanligt och skaka två gånger i följd. Vänta någon sekund mellan försöken.</string>
+    <string name="train_everyday_title">Vardagsrörelse %1$d av %2$d</string>
+    <string name="train_everyday_body">Här lär sig profilen vad som inte är en skakning. Tryck Spela in, gör rörelsen och tryck Klar. Inspelningen avslutas själv om rörelsen liknar en skakning. Sådana exempel är de mest värdefulla.</string>
+    <string name="train_test_shake_title">Prov: skakning %1$d av %2$d</string>
+    <string name="train_test_shake_body">Tryck Starta och skaka två gånger i följd inom fem sekunder.</string>
+    <string name="train_test_everyday_title">Prov: vardagsrörelse %1$d av %2$d</string>
+    <string name="train_test_everyday_body">Tryck Starta, gör rörelsen utan att skaka avsiktligt och tryck Klar.</string>
+    <string name="move_walk">Gå några steg med telefonen i handen</string>
+    <string name="move_pick_up">Ta upp telefonen från bordet</string>
+    <string name="move_sit_down">Sätt dig ned med telefonen i handen</string>
+    <string name="move_put_down">Lägg telefonen på bordet</string>
+    <string name="move_pocket">Rör dig med telefonen i fickan</string>
+    <string name="train_record">Spela in</string>
+    <string name="train_begin">Starta</string>
+    <string name="train_done">Klar</string>
+    <string name="train_recording">Spelar in …</string>
+    <string name="train_listening">Lyssnar efter skakningar</string>
+    <string name="hint_too_weak">För svag signal. Skaka lite kraftigare och försök igen.</string>
+    <string name="hint_not_two_peaks">Bara en tydlig topp hittades. Skaka två gånger snabbt efter varandra.</string>
+    <string name="hint_incomplete">För lite data. Håll telefonen stilla en sekund och försök igen.</string>
+    <string name="hint_missed">Ingen dubbelskakning hittades. Det räknas som en miss.</string>
+    <string name="train_calibrated_title">Kandidaten är klar</string>
+    <plurals name="train_hard">
+        <item quantity="one">%1$d av dina vardagsrörelser lurade även grundregeln.</item>
+        <item quantity="other">%1$d av dina vardagsrörelser lurade även grundregeln.</item>
+    </plurals>
+    <string name="train_calibrated_body">Gör ett kort prov med nya rörelser innan du bestämmer dig. Tills du aktiverar profilen jämförs den bara i bakgrunden.</string>
+    <string name="train_test">Gör provet</string>
+    <string name="train_later">Senare</string>
+    <string name="result_title">Resultat</string>
+    <string name="result_baseline">Grundregeln</string>
+    <string name="result_model">Din profil</string>
+    <string name="result_hits">Skakningar som hittades: %1$d av %2$d</string>
+    <string name="result_false">Vardagsrörelser som felaktigt godtogs: %1$d av %2$d</string>
+    <string name="result_recommend_standard">Profilen klarade sig sämre. Behåll standardläget eller kalibrera om.</string>
+    <string name="result_recommend_personal">Profilen klarade provet. Fem försök är en start, inget säkert mått.</string>
+    <string name="result_activate">Använd min profil</string>
+    <string name="result_keep_standard">Behåll standardläget</string>
+    <string name="profile_title">Min profil</string>
+    <string name="profile_personal">Använd min profil vid tändning</string>
+    <string name="profile_details">Inspelad med känslighet %1$s och %2$d Hz, %3$d skakningar och %4$d vardagsrörelser.</string>
+    <string name="profile_mismatch">Profilen gäller en annan känslighet eller avläsning och används inte nu. Kalibrera om eller använd standardläget.</string>
+    <string name="profile_candidate">Kandidatprofil</string>
+    <string name="profile_shadow">I skuggläge: grundregeln reagerade %1$d gånger, profilen hade godtagit %2$d av dem.</string>
+    <string name="profile_activate_candidate">Aktivera kandidaten</string>
+    <string name="profile_discard_candidate">Kasta kandidaten</string>
+    <string name="profile_undo">Ångra till föregående profil</string>
+    <string name="profile_delete">Radera min profil</string>
+    <string name="profile_delete_body">Alla sparade exempel tas bort från telefonen och standardläget används. Statistiken påverkas inte.</string>
+    <string name="delete">Radera</string>
+
+    <!-- Statistik -->
+    <string name="period_today">Idag</string>
+    <string name="period_week">7 dagar</string>
+    <string name="period_month">30 dagar</string>
+    <string name="period_all">Totalt</string>
+    <string name="stats_empty_title">Inget att visa ännu</string>
+    <string name="stats_empty_body">Här syns hur ofta och hur länge du använt ljuset. Allt sparas bara på telefonen.</string>
+    <string name="stats_count">Tändningar</string>
+    <string name="stats_lit">Lystid</string>
+    <string name="stats_mean">Medeltid</string>
+    <string name="stats_extensions">Automatiska förlängningar</string>
+    <string name="stats_none">–</string>
+    <string name="stats_source">Så tändes ljuset</string>
+    <string name="stats_shake">Skakning</string>
+    <string name="stats_button">Knapp</string>
+    <string name="stats_reasons">Så släcktes ljuset</string>
+    <string name="stats_modes">Per läge</string>
+    <string name="stats_mode_line">%1$s, %2$s, medel %3$s</string>
+    <plurals name="stats_times">
+        <item quantity="one">%1$d tändning</item>
+        <item quantity="other">%1$d tändningar</item>
+    </plurals>
+    <plurals name="stats_unknown">
+        <item quantity="one">%1$d avbruten session har okänd längd och räknas inte i lystid och medel.</item>
+        <item quantity="other">%1$d avbrutna sessioner har okänd längd och räknas inte i lystid och medel.</item>
+    </plurals>
+    <string name="stats_chart_title">Lystid per dag, senaste %1$d dagarna</string>
+    <string name="stats_chart_description">Stapeldiagram över lystid per dag. Högst: %1$s med %2$s.</string>
+    <string name="stats_chart_empty">Ingen lystid de senaste dagarna.</string>
+    <string name="stats_day_line">%1$s: %2$s, %3$s</string>
+    <string name="stats_show_list">Visa som lista</string>
+    <string name="stats_hide_list">Dölj listan</string>
+    <string name="stats_delete">Radera statistik</string>
+    <string name="stats_delete_body">All historik tas bort från telefonen. Det går inte att ångra. Din profil påverkas inte.</string>
+    <string name="reason_button">Knapp</string>
+    <string name="reason_notification">Notisen</string>
+    <string name="reason_shake">Skakning</string>
+    <string name="reason_flip">Skärmen nedåt</string>
+    <string name="reason_timeout">Tiden gick ut</string>
+    <string name="reason_mode">Lägesbyte</string>
+    <string name="reason_left">Appen lämnades</string>
+    <string name="reason_screen_off">Skärmen släcktes</string>
+    <string name="reason_service">Övervakningen stoppades</string>
+    <string name="reason_calibration">Träning startades</string>
+    <string name="reason_external">Systemet eller annan app</string>
+    <string name="reason_camera">Kameran blev upptagen</string>
+    <string name="reason_interrupted">Avbruten</string>
+
+    <!-- Inställningar -->
+    <string name="settings_gestures">Gester</string>
+    <string name="settings_shake">Skakstyrning</string>
+    <string name="settings_shake_body">Två tydliga skakningar tänder, två nya släcker.</string>
+    <string name="settings_sensitivity">Känslighet</string>
+    <string name="sensitivity_low">Låg</string>
+    <string name="sensitivity_normal">Normal</string>
+    <string name="sensitivity_high">Hög</string>
+    <string name="sensitivity_low_body">Kräver kraftiga skakningar</string>
+    <string name="sensitivity_normal_body">Passar de flesta</string>
+    <string name="sensitivity_high_body">Lätta skakningar räcker, fler oavsiktliga tändningar</string>
+    <string name="settings_flip">Släck med skärmen nedåt</string>
+    <string name="settings_flip_body">Lägg telefonen stilla med skärmen nedåt i en knapp sekund.</string>
+    <string name="settings_vibrate">Vibrera när ljuset ändras</string>
+    <string name="settings_vibrate_body">Kort vibration när ljuset verkligen tänts eller släckts.</string>
+    <string name="settings_time">Tid</string>
+    <string name="settings_smart">Smart Timeout</string>
+    <string name="settings_smart_body">Vinkla om telefonen under de sista 5 sekunderna så får du 15 sekunder till, högst tre gånger starttiden.</string>
+    <string name="settings_background">Bakgrund</string>
+    <string name="settings_background_title">Fungera med släckt skärm</string>
+    <string name="settings_background_body">Visar en notis och använder mer batteri. Startar aldrig av sig själv efter omstart, öppna appen en gång.</string>
+    <string name="settings_background_needs_shake">Slå på skakstyrning först.</string>
+    <string name="settings_background_no_wake_up">Telefonen saknar väckande rörelsesensor. Skakning med släckt skärm kan utebli.</string>
+    <string name="settings_notification_denied">Notisen är dold. Stoppa övervakningen här i appen.</string>
+    <string name="settings_rate">Energisnål avläsning</string>
+    <string name="settings_rate_body">Läser rörelsesensorn 25 gånger per sekund i stället för 50. Kan missa snabba skakningar.</string>
+    <string name="settings_phone">Telefonens delar</string>
+    <string name="phone_flash">Blixt</string>
+    <string name="phone_accelerometer">Rörelsesensor</string>
+    <string name="phone_wake_up">Väckande rörelsesensor</string>
+    <string name="phone_proximity">Närhetssensor</string>
+    <string name="yes">Finns</string>
+    <string name="no">Saknas</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="profile_conflict_title">Profilen gäller en annan inställning</string>
+    <string name="profile_conflict_body">Din personliga profil är inspelad med nuvarande inställning. Välj standardläget eller kalibrera om med den nya.</string>
+    <string name="profile_conflict_standard">Använd standardläget</string>
+    <string name="profile_conflict_calibrate">Kalibrera om</string>
+
+    <!-- Notis -->
+    <string name="channel_name">Övervakning</string>
+    <string name="channel_description">Visas medan MotionIQ lyssnar efter skakningar i bakgrunden.</string>
+    <string name="notice_ready">Skakstyrning är på</string>
+    <string name="notice_lit">Lampan är tänd</string>
+    <string name="notice_text">Skaka två gånger för att tända eller släcka.</string>
+    <string name="stop_monitoring">Stoppa övervakning</string>
+</resources>
